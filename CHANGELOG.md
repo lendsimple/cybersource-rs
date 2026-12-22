@@ -6,6 +6,87 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+The generated API is updated to the spec in the official Python SDK 0.0.82
+(from 0.0.81): 222 operations and 2,114 models.
+
+### Added
+
+- Two agentic-commerce operations (`agentic-commerce` feature), each one
+  call in place of several:
+  - `autofill_transaction` (`POST /icc/v1/autofill`) creates a purchase
+    intent and retrieves payment credentials for a consumer whose card is
+    already enrolled.
+  - `credentials_for_instruction` (`POST /icc/v1/credentials-for-instruction`)
+    also enrolls the consumer and card when needed.
+
+  Both require message-level encryption of the request and the response.
+- New request and response fields and models across the agentic-commerce,
+  boarding, capture-context, invoicing, reporting, risk and transactions
+  APIs. For example, a completed `retrieve_payment_credentials` response
+  now includes `network`, `pan_last_four`, `pan_expiration_month`,
+  `pan_expiration_year` and `payment_account_reference`.
+
+### Changed
+
+- Some generated models are renamed, because the spec gave them new names.
+  The fields that hold them keep their names; only the type changes:
+
+  | Old name | New name |
+  |---|---|
+  | `CommerceSolutionsProductsTokenManagementConfigurationInformationConfigurationsVault` | `TokenManagementConfigurationInformationConfigurationsVault` |
+  | `PaymentsProductsServiceFeeConfigurationInformationConfigurationsMerchantInformation` | `ConfigurationsMerchantInformation` |
+  | `UnderwritingConfigurationOrganizationInformationBusinessInformationDirectorInformation` | `UnderwritingConfigurationDirectorInformation` |
+  | `InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformationCustomRedirectUrls` | `InvoiceSettingsInformationCustomRedirectUrls` |
+  | `ReportingV3InterchangeClearingLevelDetailsGet200ResponseInterchangeClearingLevelDetails` | `InterchangeClearingLevelDetails` |
+  | `UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsights` | `RiskinsightsPackagesTransactionInsightsInsights` |
+  | `UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsightsWarnings` | `TransactionInsightsInsightsWarnings` |
+  | `TssV2TransactionsGet200ResponseConsumerAuthenticationInformationStrongAuthentication` | `ConsumerAuthenticationInformationStrongAuthentication` |
+  | `TssV2TransactionsPost201ResponseEmbeddedTransactionSummaries` | `TransactionSummaries` |
+
+- Fields whose type changed to a different model:
+  - `AgenticCardEnrollmentRequest`: `device_information` is now
+    `Iccv1tokensEnrollDeviceInformation` and `payment_information` is
+    `Iccv1tokensEnrollPaymentInformation`.
+  - `Iccv1instructionsinstructionIdcredentialsOrderInformation`:
+    `line_items` is now
+    `Vec<Iccv1instructionsinstructionIdcredentialsTransactionDataOrderInformationLineItems>`.
+  - `PtsV2PaymentsRefundPost201Response` and
+    `PtsV2CapturesRefundsPost201Response`: `processing_information` is now
+    `PtsV2PaymentsRefundPost201ResponseProcessingInformation`, no longer the
+    capture response's type.
+- Removed and renamed fields:
+  - `property_name` is removed from the three pending (202) purchase-intent
+    responses: `AgenticPendingPurchaseIntentResponse202`,
+    `AgenticPendingUpdatePurchaseIntentResponse202` and
+    `AgenticPendingCancelPurchaseIntentResponse202`.
+  - `authorization` is removed from
+    `AgenticRetrievePaymentCredentialsResponse200TransactionResponseComplete`.
+  - `Riskv1decisionsAggregatorInformation::service_provider_name` is now
+    `service_providername`, sent as `serviceProvidername`.
+  - `Ucv1sessionsDataAggregatorInformation::service_providername` is now
+    `service_provider_name`, sent as `serviceProviderName`.
+- More operations support message-level encryption: BIN lookup
+  (`get_account_info`), the four capture-context generators
+  (`generate_capture_context`, `generate_flex_api_capture_context`,
+  `generate_unified_checkout_capture_context` and
+  `generate_unified_checkout_v1_capture_context`), and the responses of the
+  two transient-token transaction lookups. It is optional: with MLE turned on
+  in the configuration they are now encrypted, where before they were sent in
+  plaintext. With MLE off, nothing changes.
+- Agentic-commerce `ipAddress` now accepts IPv6 addresses. It no longer
+  accepts several IPv4 addresses in one value.
+- The order-level `orderInformation.amountDetails.taxDetails[].taxId` in
+  `createPayment` is no longer limited to 15 characters, because
+  Cybersource's own examples send 16.
+
+### Security
+
+- `serde_json` is updated to 1.0.157 in `Cargo.lock` for RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Lock files are not published, so
+  update `serde_json` in your own project as well.
+
 ## [0.2.0] - 2026-11-22
 
 ### Added
@@ -83,6 +164,7 @@ First release.
 - Transports: `reqwest` (async; native and wasm), `ureq` (blocking),
   `fetch` (Cloudflare Workers, Deno and Node) and `wasi` (WASI 0.2).
 
-[Unreleased]: https://github.com/lendsimple/cybersource-rs/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lendsimple/cybersource-rs/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lendsimple/cybersource-rs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lendsimple/cybersource-rs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lendsimple/cybersource-rs/releases/tag/v0.1.0

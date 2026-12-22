@@ -31,7 +31,7 @@ with async, blocking and WebAssembly support.
 
 ```toml
 [dependencies]
-cybersource = "0.2"
+cybersource = "0.3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
