@@ -17281,16 +17281,6 @@ impl v::Validate for Ptsv2paymentsOrderInformationAmountDetailsTaxDetails {
             None,
         );
         v::string(path, out, "rate", &self.rate, false, None, Some(6), None);
-        v::string(
-            path,
-            out,
-            "taxId",
-            &self.tax_id,
-            false,
-            None,
-            Some(15),
-            None,
-        );
     }
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
