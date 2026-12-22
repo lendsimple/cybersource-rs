@@ -65,6 +65,11 @@ fn agentic_commerce() {
             None,
         ),
         (
+            "autofillTransaction:response:200",
+            check::<models::AutofillCredentialsResponse200>,
+            None,
+        ),
+        (
             "cancelPurchaseIntent:response:200",
             check::<models::AgenticCancelPurchaseIntentResponse200>,
             None,
@@ -78,6 +83,21 @@ fn agentic_commerce() {
             "confirmTransactionEvents:response:202",
             check::<models::AgenticConfirmTransactionEventsResponse202>,
             None,
+        ),
+        (
+            "credentialsForInstruction:response:200",
+            check::<models::CredentialsForInstructionResponse200>,
+            None,
+        ),
+        (
+            "enrollCard:request:example0",
+            check::<models::AgenticCardEnrollmentRequest>,
+            Some(valid::<models::AgenticCardEnrollmentRequest>),
+        ),
+        (
+            "enrollCard:request:example1",
+            check::<models::AgenticCardEnrollmentRequest>,
+            Some(valid::<models::AgenticCardEnrollmentRequest>),
         ),
         (
             "enrollCard:response:200",
@@ -653,12 +673,52 @@ fn capture_context() {
             Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
         ),
         (
+            "generateUnifiedCheckoutV1CaptureContext:request:example34",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example35",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example36",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example37",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example38",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example39",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
             "generateUnifiedCheckoutV1CaptureContext:request:example4",
             check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
             Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
         ),
         (
-            "generateUnifiedCheckoutV1CaptureContext:request:example4a",
+            "generateUnifiedCheckoutV1CaptureContext:request:example40",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example41",
+            check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
+            Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
+        ),
+        (
+            "generateUnifiedCheckoutV1CaptureContext:request:example42",
             check::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>,
             Some(valid::<models::GenerateUnifiedCheckoutV1CaptureContextRequest>),
         ),
@@ -1059,21 +1119,6 @@ fn payments() {
             Some(valid::<models::CreatePaymentRequest>),
         ),
         (
-            "createPayment:request:example110",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example111",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example112",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
             "createPayment:request:example113",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
@@ -1224,31 +1269,6 @@ fn payments() {
             Some(valid::<models::CreatePaymentRequest>),
         ),
         (
-            "createPayment:request:example140",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example141",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example142",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example143",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example145",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
             "createPayment:request:example146",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
@@ -1309,11 +1329,6 @@ fn payments() {
             Some(valid::<models::CreatePaymentRequest>),
         ),
         (
-            "createPayment:request:example157",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
             "createPayment:request:example158",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
@@ -1325,11 +1340,6 @@ fn payments() {
         ),
         (
             "createPayment:request:example16",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example160",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
         ),
@@ -1380,16 +1390,6 @@ fn payments() {
         ),
         (
             "createPayment:request:example17",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example170",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example171",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
         ),
@@ -1639,7 +1639,77 @@ fn payments() {
             Some(valid::<models::CreatePaymentRequest>),
         ),
         (
+            "createPayment:request:example222",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example225",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example226",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example227",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example228",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example229",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
             "createPayment:request:example23",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example230",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example231",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example232",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example233",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example234",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example235",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example236",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example239",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
         ),
@@ -1649,7 +1719,72 @@ fn payments() {
             Some(valid::<models::CreatePaymentRequest>),
         ),
         (
+            "createPayment:request:example240",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example241",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example242",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example243",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example244",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example245",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
             "createPayment:request:example25",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example250",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example251",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example252",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example253",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example254",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example255",
+            check::<models::CreatePaymentRequest>,
+            Some(valid::<models::CreatePaymentRequest>),
+        ),
+        (
+            "createPayment:request:example256",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
         ),
@@ -1975,11 +2110,6 @@ fn payments() {
         ),
         (
             "createPayment:request:example84",
-            check::<models::CreatePaymentRequest>,
-            Some(valid::<models::CreatePaymentRequest>),
-        ),
-        (
-            "createPayment:request:example85",
             check::<models::CreatePaymentRequest>,
             Some(valid::<models::CreatePaymentRequest>),
         ),

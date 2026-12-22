@@ -2082,6 +2082,21 @@ pub struct RiskV1UpdatePost201Response {
     )]
     pub submit_time_utc: Option<String>,
 }
+/// Insight output from the AIP engine for the evaluated transaction, containing risk signal codes, raw behavioral signals, and any processing warnings.
+#[doc(alias = "RISKINSIGHTSPackagesTransactionInsightsInsights")]
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct RiskinsightsPackagesTransactionInsightsInsights {
+    /// Array of insight codes returned by the AIP engine, each representing a specific risk signal or behavioral pattern identified for the transaction. Codes follow the pattern {category}-{signal}-{window}-{detail} (e.g., BEH-\* for behavioral history codes, RSK-\* for real-time risk signals).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub codes: Option<Vec<String>>,
+    /// Key-value map of behavioral signals produced by the AIP engine. Keys represent signal identifiers and values represent their computed numeric measurements for the transaction. May be an empty object when no signals are available.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub signals: Option<::std::collections::BTreeMap<String, f64>>,
+    /// AIP-level warnings issued during risk evaluation. An empty array indicates no warnings. Each warning describes a limitation or anomaly encountered during AIP processing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warnings: Option<Vec<VpriInsightWarnings>>,
+}
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Riskv1addressverificationsBuyerInformation {
@@ -4499,19 +4514,19 @@ impl v::Validate for Riskv1decisionsAcquirerInformation {
 pub struct Riskv1decisionsAggregatorInformation {
     /// Full payfac (payment facilitator) name required to assist issuer screening.
     #[serde(
-        rename = "serviceProviderName",
+        rename = "serviceProvidername",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
-    pub service_provider_name: Option<String>,
+    pub service_providername: Option<String>,
 }
 impl v::Validate for Riskv1decisionsAggregatorInformation {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
         v::string(
             path,
             out,
-            "serviceProviderName",
-            &self.service_provider_name,
+            "serviceProvidername",
+            &self.service_providername,
             false,
             None,
             Some(255),
@@ -10590,6 +10605,23 @@ impl v::Validate for Riskv1liststypeentriesRiskInformationMarkingDetails {
         );
     }
 }
+/// A warning returned by the risk assessment service indicating a data quality issue, model limitation, or coverage gap that may affect the accuracy or completeness of the response.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct TransactionInsightsInsightsWarnings {
+    /// Machine-readable warning code identifier (e.g., SCORE-01, BIN-01, CARD-01, EMAIL-01). Use this code for programmatic handling and filtering of specific warning categories.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub code: Option<String>,
+    /// Human-readable explanation of the warning, providing context on why the warning was raised and its potential impact on the risk assessment result.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub description: Option<String>,
+}
 /// Fully successful risk assessment response envelope returned for HTTP 201. All requested actions completed without errors. Neither the root-level errors field nor reason/message on action responses will be populated.
 #[doc(alias = "unifiedRiskPost201Response")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -10735,8 +10767,7 @@ pub struct UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsig
     pub id: Option<String>,
     /// Insight output from the AIP engine for the evaluated transaction, containing risk signal codes, raw behavioral signals, and any processing warnings.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub insights:
-        Option<UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsights>,
+    pub insights: Option<RiskinsightsPackagesTransactionInsightsInsights>,
     /// Human-readable display name of the VPRI package.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -10755,46 +10786,6 @@ pub struct UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsig
         deserialize_with = "crate::types::lenient::string"
     )]
     pub r#type: Option<String>,
-}
-/// Insight output from the AIP engine for the evaluated transaction, containing risk signal codes, raw behavioral signals, and any processing warnings.
-#[doc(alias = "UnifiedRiskPost201ResponseResultsRISKINSIGHTSPackagesTransactionInsightsInsights")]
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsights {
-    /// Array of insight codes returned by the AIP engine, each representing a specific risk signal or behavioral pattern identified for the transaction. Codes follow the pattern {category}-{signal}-{window}-{detail} (e.g., BEH-\* for behavioral history codes, RSK-\* for real-time risk signals).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub codes: Option<Vec<String>>,
-    /// Key-value map of behavioral signals produced by the AIP engine. Keys represent signal identifiers and values represent their computed numeric measurements for the transaction. May be an empty object when no signals are available.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub signals: Option<::std::collections::BTreeMap<String, f64>>,
-    /// AIP-level warnings issued during risk evaluation. An empty array indicates no warnings. Each warning describes a limitation or anomaly encountered during AIP processing.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub warnings: Option<
-        Vec<
-            UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsightsWarnings,
-        >,
-    >,
-}
-/// A warning returned by the risk assessment service indicating a data quality issue, model limitation, or coverage gap that may affect the accuracy or completeness of the response.
-#[doc(
-    alias = "UnifiedRiskPost201ResponseResultsRISKINSIGHTSPackagesTransactionInsightsInsightsWarnings"
-)]
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsightsWarnings
-{
-    /// Machine-readable warning code identifier (e.g., SCORE-01, BIN-01, CARD-01, EMAIL-01). Use this code for programmatic handling and filtering of specific warning categories.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub code: Option<String>,
-    /// Human-readable explanation of the warning, providing context on why the warning was raised and its potential impact on the risk assessment result.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub description: Option<String>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -17716,6 +17707,23 @@ impl v::Validate for VerifyCustomerAddressRequest {
         );
     }
 }
+/// A warning returned by the risk assessment service indicating a data quality issue, model limitation, or coverage gap that may affect the accuracy or completeness of the response.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct VpriInsightWarnings {
+    /// Machine-readable warning code identifier (e.g., SCORE-01, BIN-01, CARD-01, EMAIL-01). Use this code for programmatic handling and filtering of specific warning categories.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub code: Option<String>,
+    /// Human-readable explanation of the warning, providing context on why the warning was raised and its potential impact on the risk assessment result.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub description: Option<String>,
+}
 /// Unified risk assessment request with action-based routing
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -17872,76 +17880,72 @@ pub struct VpriTransactionInsightsAdditionalDataCardBinData {
     #[serde(
         rename = "cardBin",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_bin: Option<String>,
     /// Card network brand code (e.g., 001 for Visa, 002 for Mastercard). Used for brand-specific fraud rule application.
     #[serde(
         rename = "cardBrand",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_brand: Option<String>,
     /// Funding source type of the card indicating how transactions are funded (e.g., CREDIT, DEBIT, PREPAID). Used for risk segmentation by payment method.
     #[serde(
         rename = "cardFundingSource",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_funding_source: Option<String>,
     /// Sub-classification of the funding source (e.g., business, consumer). Enables more granular risk profiling within a funding source category.
     #[serde(
         rename = "cardFundingSourceSubType",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_funding_source_sub_type: Option<String>,
     /// Human-readable description of the card product. Useful for client-facing displays or product-level fraud analysis.
     #[serde(
         rename = "cardProductDescription",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_product_description: Option<String>,
     /// Product identifier for the card product issued. May be an alphanumeric code or a product name depending on the issuer.
     #[serde(
         rename = "cardProductID",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub card_product_id: Option<String>,
     /// The BIN submitted for lookup, consisting of the first 6 or 8 digits of the card number, identifying the issuing institution.
     #[serde(
         rename = "issuerBin",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub issuer_bin: Option<String>,
     /// ISO 3166-1 alpha-2 country code of the card-issuing institution. Useful for detecting geographic mismatches between issuer and transaction origin.
     #[serde(
         rename = "issuerBinCountry",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub issuer_bin_country: Option<String>,
     /// Full name of the card-issuing bank or financial institution.
     #[serde(
         rename = "issuerName",
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub issuer_name: Option<String>,
     /// Result status of the BIN lookup. Indicates whether the BIN was successfully matched in the lookup service. Possible values: - matched - no\_match - error
     #[serde(
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string",
+        deserialize_with = "crate::types::lenient::string"
     )]
     pub status: Option<String>,
     /// BIN-lookup-specific warnings. An empty array indicates a clean lookup. Warning codes include BIN\_NO\_MATCH, BIN\_INPUT\_MISSING, BIN\_LOOKUP\_ERROR, BIN\_AMBIGUOUS, BIN\_LOOKUP\_INPUT\_ERROR.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub warnings: Option<
-        Vec<
-            UnifiedRiskPost201ResponseResultsRiskinsightsPackagesTransactionInsightsInsightsWarnings,
-        >,
-    >,
+    pub warnings: Option<Vec<TransactionInsightsInsightsWarnings>>,
 }

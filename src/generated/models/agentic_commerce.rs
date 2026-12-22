@@ -938,10 +938,13 @@ impl v::Validate for AgentUpdate {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticCancelPurchaseIntentRequest {
-    /// Assurance data.
+    /// (Conditional) Agent identity, the agent's 11-digit Token Requestor ID and, when the agent is not the token requestor, the agent signature. Required when the purchase intent was created by \`/icc/v1/credentials-for-instruction\` (VIC V2 bundle API); ignored for other purchase intents.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent: Option<Iccv1credentialsforinstructionAgent>,
+    /// (Required) Assurance data. Not used for purchase intents created with Credentials for instruction, though it is still required; populate it the same way you would for other purchase intents.
     #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
     pub assurance_data: Option<Vec<Iccv1tokensAssuranceData>>,
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
@@ -951,12 +954,13 @@ pub struct AgenticCancelPurchaseIntentRequest {
     /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
     #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
     pub device_information: Option<Iccv1tokensDeviceInformation>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<Iccv1tokensPaymentInformation>,
 }
 impl v::Validate for AgenticCancelPurchaseIntentRequest {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "agent", &self.agent, false);
         v::list(
             path,
             out,
@@ -987,7 +991,7 @@ impl v::Validate for AgenticCancelPurchaseIntentRequest {
             out,
             "paymentInformation",
             &self.payment_information,
-            false,
+            true,
         );
     }
 }
@@ -1009,7 +1013,7 @@ pub struct AgenticCancelPurchaseIntentResponse200 {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub instruction_id: Option<String>,
-    /// Purchase status.
+    /// Not returned on a 200 response. A 200 response means the request succeeded; status values are returned only on a 202 response.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -1019,40 +1023,40 @@ pub struct AgenticCancelPurchaseIntentResponse200 {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticCardEnrollmentRequest {
-    /// Assurance data.
+    /// (Optional) Assurance data.
     #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
     pub assurance_data: Option<Vec<Iccv1tokensAssuranceData>>,
-    /// Consumer billing information.  Required during card enrollment to identify the cardholder.
+    /// Consumer billing information.  Required during card enrollment to identify the cardholder. Only accepted on Enroll a card; the purchase-intent operations do not accept billTo.
     #[serde(rename = "billTo", skip_serializing_if = "Option::is_none")]
     pub bill_to: Option<Iccv1tokensBillTo>,
     /// Buyer Information data. Contains consumer identification and preference details.
     #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
     pub buyer_information: Option<Iccv1tokensBuyerInformation>,
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Consent data.
+    /// (Optional) Consent data.
     #[serde(rename = "consentData", skip_serializing_if = "Option::is_none")]
     pub consent_data: Option<Vec<Iccv1tokensConsentData>>,
-    /// Consumer Identity data. Identifies the consumer using an email address or phone number.
+    /// Consumer Identity data. Identifies the consumer by email address, phone number, or user name when enrolling a card (Enroll a card, inline enrollment in Autofill transaction, or Credentials for instruction). Not accepted on Initiate, Update, or Cancel a purchase intent.
     #[serde(rename = "consumerIdentity", skip_serializing_if = "Option::is_none")]
     pub consumer_identity: Option<Iccv1tokensConsumerIdentity>,
     /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
     #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
-    pub device_information: Option<Iccv1tokensDeviceInformation>,
-    /// Enrollment Reference Data. Links the enrollment to an existing token reference.
+    pub device_information: Option<Iccv1tokensEnrollDeviceInformation>,
+    /// (Required) Enrollment Reference Data. Links the enrollment to an existing token reference.
     #[serde(
         rename = "enrollmentReferenceData",
         skip_serializing_if = "Option::is_none"
     )]
     pub enrollment_reference_data: Option<Iccv1tokensEnrollmentReferenceData>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// Payment Information data for card enrollment. In addition to the standard payment reference options (customer, paymentInstrument, instrumentIdentifier, tokenizedCard), this endpoint accepts a transientToken to enroll a card using a short-lived token issued by the payment network (TR-TSP). At least one of customer, paymentInstrument, instrumentIdentifier, tokenizedCard, or transientToken must be provided. If you are not PCI compliant, you must enroll the card with transientToken.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
-    pub payment_information: Option<Iccv1tokensPaymentInformation>,
+    pub payment_information: Option<Iccv1tokensEnrollPaymentInformation>,
 }
 impl v::Validate for AgenticCardEnrollmentRequest {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
@@ -1097,7 +1101,7 @@ impl v::Validate for AgenticCardEnrollmentRequest {
             out,
             "enrollmentReferenceData",
             &self.enrollment_reference_data,
-            false,
+            true,
         );
         v::nested(
             path,
@@ -1119,12 +1123,19 @@ pub struct AgenticCardEnrollmentResponse200 {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Enrollment status.
+    /// Enrollment status. Possible values: - \`ACTIVE\` - enrollment completed. The card is ready to use as a payment reference in subsequent requests.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub status: Option<String>,
+    /// Resolved tokenizedCardId when the enroll request used paymentInformation.transientToken. Not present when the request used another payment reference. Use this value as paymentInformation.tokenizedCard.id in subsequent purchase-intent and credential operations.
+    #[serde(
+        rename = "tokenizedCardId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub tokenized_card_id: Option<String>,
 }
 #[doc(alias = "agenticCardEnrollmentResponse202")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1137,20 +1148,30 @@ pub struct AgenticCardEnrollmentResponse202 {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Set of events that are pending completion.
+    /// Set of events that are pending completion. Possible values: - \`PENDING\_CARDHOLDER\_AUTHENTICATION\` - complete cardholder authentication (for example, a Passkey assertion) to finish enrollment.
     #[serde(rename = "pendingEvents", skip_serializing_if = "Option::is_none")]
     pub pending_events: Option<Vec<String>>,
-    /// Enrollment status.
+    /// Enrollment status. Possible values: - \`PENDING\` - enrollment is not yet complete. Complete the authentication flow indicated by \`pendingEvents\` (for example, a Passkey assertion) to finish enrollment. - \`EXPIRED\` - the enrollment attempt is no longer usable. Re-enroll the card. - \`CANCELLED\` - the enrollment attempt was cancelled. Re-enroll the card.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub status: Option<String>,
+    /// Resolved tokenizedCardId when the enroll request used paymentInformation.transientToken. Not present when the request used another payment reference. Use this value as paymentInformation.tokenizedCard.id in subsequent purchase-intent and credential operations.
+    #[serde(
+        rename = "tokenizedCardId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub tokenized_card_id: Option<String>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticConfirmTransactionEventsRequest {
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Conditional) Agent identity, the agent's 11-digit Token Requestor ID and, when the agent is not the token requestor, the agent signature. Required when the purchase intent was created by \`/icc/v1/credentials-for-instruction\` (VIC V2 bundle API); ignored for other purchase intents.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent: Option<Iccv1credentialsforinstructionAgent>,
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
@@ -1160,12 +1181,27 @@ pub struct AgenticConfirmTransactionEventsRequest {
     /// (Required) Contains Transaction, Order and Payment Confirmation Events.
     #[serde(rename = "confirmationData", skip_serializing_if = "Option::is_none")]
     pub confirmation_data: Option<Vec<Iccv1instructionsinstructionIdconfirmationsConfirmationData>>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// (Optional) For purchase intents created with Credentials for instruction only. Set to true to mark the purchase intent COMPLETED and prevent further credential retrievals. Ignored for other purchase intents. Optional even for the VIC V2 bundle API, where the instruction was created by /icc/v1/credentials-for-instruction; when omitted or false, the purchase intent stays ACTIVE. Send true only when no further credential retrievals are needed; it also overrides the mandateReferenceData status…
+    #[serde(
+        rename = "instructionCompleted",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub instruction_completed: Option<bool>,
+    /// (Optional) For other purchase intents only; ignored for purchase intents created with Credentials for instruction. Set to true to mark all mandates linked to this purchase intent as completed, with your agent treated as the authoritative source for reconciliation.
+    #[serde(
+        rename = "mandatesCompleted",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub mandates_completed: Option<bool>,
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<Iccv1tokensPaymentInformation>,
 }
 impl v::Validate for AgenticConfirmTransactionEventsRequest {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "agent", &self.agent, false);
         v::string(
             path,
             out,
@@ -1208,20 +1244,23 @@ pub struct AgenticConfirmTransactionEventsResponse202 {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticCreatePurchaseIntentRequest {
-    /// Assurance data.
+    /// (Required) At least one entry must be provided. Your integration must populate these values; they are not populated automatically (for example, by the payment iframe). A FIDO (Passkey) assertion is valid for 8 minutes. If it has expired, re-authenticate the consumer with Passkey to obtain a new assertion before calling this operation.
     #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
     pub assurance_data: Option<Vec<Iccv1tokensAssuranceData>>,
     /// Buyer Information data. Contains consumer identification and preference details.
     #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
     pub buyer_information: Option<Iccv1tokensBuyerInformation>,
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Recap - A summary or condensed version of user prompts that leads to the purchase.
+    /// (Conditional) Consumer details for inline enrollment, used when the tokenized card is not yet enrolled. Required if the referenced token is unenrolled; optional otherwise (already-enrolled callers should pass consumerId via buyerInformation.merchantCustomerId).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub consumer: Option<Iccv1autofillConsumer>,
+    /// (Optional) Recap - A summary or condensed version of user prompts that leads to the purchase.
     #[serde(
         rename = "consumerPrompt",
         skip_serializing_if = "Option::is_none",
@@ -1231,17 +1270,17 @@ pub struct AgenticCreatePurchaseIntentRequest {
     /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
     #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
     pub device_information: Option<Iccv1tokensDeviceInformation>,
-    /// Indicates whether the transaction is recurring. Default value is false.
+    /// (Optional) Indicates whether the transaction is recurring. Default value is false.
     #[serde(
         rename = "isRecurring",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::bool"
     )]
     pub is_recurring: Option<bool>,
-    /// Mandate data.
+    /// (Required) Mandate data.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mandates: Option<Vec<Iccv1instructionsMandates>>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<Iccv1tokensPaymentInformation>,
 }
@@ -1272,6 +1311,7 @@ impl v::Validate for AgenticCreatePurchaseIntentRequest {
             Some(255),
             Some(&crate::generated::patterns::P0),
         );
+        v::nested(path, out, "consumer", &self.consumer, false);
         v::string(
             path,
             out,
@@ -1317,12 +1357,135 @@ pub struct AgenticCreatePurchaseIntentResponse200 {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub instruction_id: Option<String>,
-    /// Purchase status.
+    /// Not returned on a 200 response. A 200 response means the request succeeded; status values are returned only on a 202 response.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub status: Option<String>,
+}
+/// Request object for Credentials for instruction, combining consumer and card enrollment (when needed), purchase-intent creation, and payment-credential retrieval into a single call. paymentInformation must be provided; transientToken is not accepted on this endpoint.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct AgenticCredentialsForInstructionRequest {
+    /// Agent identity, the agent's Token Requestor ID and, when the agent is not the token requestor, the agent signature.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent: Option<Iccv1credentialsforinstructionAgent>,
+    /// (Required) Identity verification details proving the consumer or device has been authenticated before the payment operation. At least one entry must be provided.
+    #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
+    pub assurance_data: Option<Vec<Iccv1credentialsforinstructionAssuranceData>>,
+    /// Consumer billing information used to identify the consumer for this request.
+    #[serde(rename = "billTo", skip_serializing_if = "Option::is_none")]
+    pub bill_to: Option<Iccv1credentialsforinstructionBillTo>,
+    /// Buyer information identifying the consumer making this request.
+    #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
+    pub buyer_information: Option<Iccv1credentialsforinstructionBuyerInformation>,
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
+    #[serde(
+        rename = "clientCorrelationId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub client_correlation_id: Option<String>,
+    /// (Optional) Consent data.
+    #[serde(rename = "consentData", skip_serializing_if = "Option::is_none")]
+    pub consent_data: Option<Vec<Iccv1tokensConsentData>>,
+    /// (Required) Consumer identities used to identify the consumer. When the consumer is not yet enrolled, include a USER\_NAME identity and at least one EMAIL\_ADDRESS or MOBILE\_PHONE\_NUMBER identity.
+    #[serde(rename = "consumerIdentities", skip_serializing_if = "Option::is_none")]
+    pub consumer_identities: Option<Vec<Iccv1tokensConsumerIdentity>>,
+    /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
+    #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
+    pub device_information: Option<Iccv1tokensDeviceInformation>,
+    /// (Optional) Indicates whether the transaction is recurring. Default value is false.
+    #[serde(
+        rename = "isRecurring",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub is_recurring: Option<bool>,
+    /// (Required) The consumer's spending authorizations available for this request. Each transactionData entry references exactly one of these by mandateId.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mandates: Option<Vec<Iccv1credentialsforinstructionMandates>>,
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
+    pub payment_information: Option<Iccv1tokensPaymentInformation>,
+    /// (Optional) The kind of purchase this request represents. Possible values: - \`PURCHASE\_HITL\` - a human is in the loop and actively approving this purchase. - \`PURCHASE\_AUTONOMOUS\` (Default) - the agent is making this purchase autonomously on the consumer's behalf. - \`PURCHASE\_RECURRING\` - this purchase is part of a recurring series; use with mandates whose recurringPaymentInformation is set.
+    #[serde(
+        rename = "purchaseType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub purchase_type: Option<String>,
+    /// (Required) Transaction data for this request. Exactly one entry is accepted; sending more than one is rejected with HTTP 400.
+    #[serde(rename = "transactionData", skip_serializing_if = "Option::is_none")]
+    pub transaction_data: Option<Vec<Iccv1credentialsforinstructionTransactionData>>,
+}
+impl v::Validate for AgenticCredentialsForInstructionRequest {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "agent", &self.agent, true);
+        v::list(
+            path,
+            out,
+            "assuranceData",
+            &self.assurance_data,
+            true,
+            (Some(1), Some(10)),
+        );
+        v::nested(path, out, "billTo", &self.bill_to, true);
+        v::nested(path, out, "buyerInformation", &self.buyer_information, true);
+        v::present(
+            path,
+            out,
+            "clientCorrelationId",
+            &self.client_correlation_id,
+        );
+        v::list(
+            path,
+            out,
+            "consentData",
+            &self.consent_data,
+            false,
+            (None, None),
+        );
+        v::list(
+            path,
+            out,
+            "consumerIdentities",
+            &self.consumer_identities,
+            true,
+            (None, None),
+        );
+        v::nested(
+            path,
+            out,
+            "deviceInformation",
+            &self.device_information,
+            true,
+        );
+        v::list(
+            path,
+            out,
+            "mandates",
+            &self.mandates,
+            true,
+            (Some(1), Some(10)),
+        );
+        v::nested(
+            path,
+            out,
+            "paymentInformation",
+            &self.payment_information,
+            true,
+        );
+        v::list(
+            path,
+            out,
+            "transactionData",
+            &self.transaction_data,
+            true,
+            (Some(1), Some(1)),
+        );
+    }
 }
 #[doc(alias = "agenticPendingCancelPurchaseIntentResponse202")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1345,14 +1508,7 @@ pub struct AgenticPendingCancelPurchaseIntentResponse202 {
     /// List of pending events.
     #[serde(rename = "pendingEvents", skip_serializing_if = "Option::is_none")]
     pub pending_events: Option<Vec<String>>,
-    /// Name of the property related to the pending event.
-    #[serde(
-        rename = "propertyName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub property_name: Option<String>,
-    /// Purchase status.
+    /// Purchase status. Possible values: - \`PENDING\` - authentication or another listed pending event must be completed before the intent can proceed. - \`INPROGRESS\` - the intent is still being processed. Obtain the current state by calling Retrieve payment credentials; there is no separate status-check operation. - \`ACTIVE\` - the purchase intent is active and can be used. - \`COMPLETED\` - the purchase intent has been fulfilled. Do not submit further transactions against it. - \`EXPIRED\` - the intent is…
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -1380,14 +1536,7 @@ pub struct AgenticPendingPurchaseIntentResponse202 {
     /// List of pending events.
     #[serde(rename = "pendingEvents", skip_serializing_if = "Option::is_none")]
     pub pending_events: Option<Vec<String>>,
-    /// Name of the property related to the pending event.
-    #[serde(
-        rename = "propertyName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub property_name: Option<String>,
-    /// Purchase status.
+    /// Purchase status. Possible values: - \`PENDING\` - authentication or another listed pending event must be completed before the intent can proceed. - \`INPROGRESS\` - the intent is still being processed. Obtain the current state by calling Retrieve payment credentials; there is no separate status-check operation. - \`ACTIVE\` - the purchase intent is active and can be used. - \`COMPLETED\` - the purchase intent has been fulfilled. Do not submit further transactions against it. - \`EXPIRED\` - the intent is…
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -1415,14 +1564,7 @@ pub struct AgenticPendingUpdatePurchaseIntentResponse202 {
     /// List of pending events.
     #[serde(rename = "pendingEvents", skip_serializing_if = "Option::is_none")]
     pub pending_events: Option<Vec<String>>,
-    /// Name of the property related to the pending event.
-    #[serde(
-        rename = "propertyName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub property_name: Option<String>,
-    /// Purchase status.
+    /// Purchase status. Possible values: - \`PENDING\` - authentication or another listed pending event must be completed before the intent can proceed. - \`INPROGRESS\` - the intent is still being processed. Obtain the current state by calling Retrieve payment credentials; there is no separate status-check operation. - \`ACTIVE\` - the purchase intent is active and can be used. - \`COMPLETED\` - the purchase intent has been fulfilled. Do not submit further transactions against it. - \`EXPIRED\` - the intent is…
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -1432,22 +1574,26 @@ pub struct AgenticPendingUpdatePurchaseIntentResponse202 {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticRetrievePaymentCredentialsRequest {
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Conditional) Agent identity, the agent's 11-digit Token Requestor ID and, when the agent is not the token requestor, the agent signature. Required when the purchase intent was created by \`/icc/v1/credentials-for-instruction\` (VIC V2 bundle API); ignored for other purchase intents.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent: Option<Iccv1credentialsforinstructionAgent>,
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<Iccv1tokensPaymentInformation>,
-    /// List of transaction data.
+    /// (Required) List of transaction data. For purchase intents created with Credentials for instruction, exactly one entry is accepted; sending more than one is rejected with HTTP 400.
     #[serde(rename = "transactionData", skip_serializing_if = "Option::is_none")]
     pub transaction_data: Option<Vec<Iccv1instructionsinstructionIdcredentialsTransactionData>>,
 }
 impl v::Validate for AgenticRetrievePaymentCredentialsRequest {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "agent", &self.agent, false);
         v::string(
             path,
             out,
@@ -1495,12 +1641,6 @@ pub struct AgenticRetrievePaymentCredentialsResponse200 {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticRetrievePaymentCredentialsResponse200TransactionResponseComplete {
-    /// First Party Authorization Token/code.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub authorization: Option<String>,
     /// Client Correlation Id used during the tokenization or during FIDO assertion.
     #[serde(
         rename = "clientCorrelationId",
@@ -1515,6 +1655,40 @@ pub struct AgenticRetrievePaymentCredentialsResponse200TransactionResponseComple
         deserialize_with = "crate::types::lenient::string"
     )]
     pub instruction_id: Option<String>,
+    /// Card network of the credential. Returned for purchase intents created with Credentials for instruction.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub network: Option<String>,
+    /// Card expiration month, 2 digits. Returned for purchase intents created with Credentials for instruction.
+    #[serde(
+        rename = "panExpirationMonth",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_expiration_month: Option<String>,
+    /// Card expiration year, 4 digits. Returned for purchase intents created with Credentials for instruction.
+    #[serde(
+        rename = "panExpirationYear",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_expiration_year: Option<String>,
+    /// Last four digits of the card number. Returned for purchase intents created with Credentials for instruction.
+    #[serde(
+        rename = "panLastFour",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_last_four: Option<String>,
+    /// Payment Account Reference, returned when available, for purchase intents created with Credentials for instruction.
+    #[serde(
+        rename = "paymentAccountReference",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_account_reference: Option<String>,
     /// Signed payload containing the payment credentials.
     #[serde(
         rename = "signedPayload",
@@ -1522,7 +1696,7 @@ pub struct AgenticRetrievePaymentCredentialsResponse200TransactionResponseComple
         deserialize_with = "crate::types::lenient::string"
     )]
     pub signed_payload: Option<String>,
-    /// Status of the Retrieve Payment Credentials request.
+    /// Status of the Retrieve Payment Credentials request. Possible values: - \`COMPLETED\` - the signed payload is present and ready for use by the merchant's payment processor.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -1532,20 +1706,20 @@ pub struct AgenticRetrievePaymentCredentialsResponse200TransactionResponseComple
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct AgenticUpdatePurchaseIntentRequest {
-    /// Assurance data.
+    /// (Required) At least one entry must be provided. Your integration must populate these values; they are not populated automatically (for example, by the payment iframe). A FIDO (Passkey) assertion is valid for 8 minutes. If it has expired, re-authenticate the consumer with Passkey to obtain a new assertion before calling this operation.
     #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
     pub assurance_data: Option<Vec<Iccv1tokensAssuranceData>>,
     /// Buyer Information data. Contains consumer identification and preference details.
     #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
     pub buyer_information: Option<Iccv1tokensBuyerInformation>,
-    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
     #[serde(
         rename = "clientCorrelationId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_correlation_id: Option<String>,
-    /// Recap - A summary or condensed version of user prompts that leads to the purchase.
+    /// (Optional) Recap - A summary or condensed version of user prompts that leads to the purchase.
     #[serde(
         rename = "consumerPrompt",
         skip_serializing_if = "Option::is_none",
@@ -1555,9 +1729,10 @@ pub struct AgenticUpdatePurchaseIntentRequest {
     /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
     #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
     pub device_information: Option<Iccv1tokensDeviceInformation>,
+    /// (Required) Mandate data.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mandates: Option<Vec<Iccv1instructionsMandates>>,
-    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<Iccv1tokensPaymentInformation>,
 }
@@ -1633,7 +1808,132 @@ pub struct AgenticUpdatePurchaseIntentResponse200 {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub instruction_id: Option<String>,
-    /// Purchase status.
+    /// Not returned on a 200 response. A 200 response means the request succeeded; status values are returned only on a 202 response.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub status: Option<String>,
+}
+/// Request object for the Autofill transaction, combining purchase-intent creation and payment-credential retrieval for an already-enrolled consumer. paymentInformation must be provided. transientToken is not accepted on this endpoint.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct AutofillCredentialsRequest {
+    /// (Optional) Visa agent identifier, the agent's 11-digit Token Requestor ID. When omitted, the Token Requestor ID configured for your client is used. If you are using an open-source agent (OSA), set agentId to 11111111111.
+    #[serde(
+        rename = "agentId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub agent_id: Option<String>,
+    /// (Required) Assurance data.
+    #[serde(rename = "assuranceData", skip_serializing_if = "Option::is_none")]
+    pub assurance_data: Option<Vec<Iccv1tokensAssuranceData>>,
+    /// Buyer Information data. Contains consumer identification and preference details.
+    #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
+    pub buyer_information: Option<Iccv1tokensBuyerInformation>,
+    /// (Required) Client Correlation Id used during the tokenization or during FIDO assertion. You may reuse a value, but if you do, use the same value consistently across all associated ICC calls.
+    #[serde(
+        rename = "clientCorrelationId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub client_correlation_id: Option<String>,
+    /// (Conditional) Consumer details for inline enrollment, used when the tokenized card is not yet enrolled. Required if the referenced token is unenrolled; optional otherwise (already-enrolled callers should pass consumerId via buyerInformation.merchantCustomerId).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub consumer: Option<Iccv1autofillConsumer>,
+    /// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
+    #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
+    pub device_information: Option<Iccv1tokensDeviceInformation>,
+    /// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+    #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
+    pub payment_information: Option<Iccv1tokensPaymentInformation>,
+    /// Tokenized Card data. Contains the network token reference for a payment card.
+    #[serde(rename = "tokenizedCard", skip_serializing_if = "Option::is_none")]
+    pub tokenized_card: Option<IccTokenizedCard>,
+    /// Transaction data for the Autofill transaction.
+    #[serde(rename = "transactionData", skip_serializing_if = "Option::is_none")]
+    pub transaction_data: Option<Iccv1autofillTransactionData>,
+}
+impl v::Validate for AutofillCredentialsRequest {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "agentId",
+            &self.agent_id,
+            false,
+            Some(11),
+            Some(11),
+            Some(&crate::generated::patterns::P73),
+        );
+        v::list(
+            path,
+            out,
+            "assuranceData",
+            &self.assurance_data,
+            true,
+            (None, None),
+        );
+        v::nested(
+            path,
+            out,
+            "buyerInformation",
+            &self.buyer_information,
+            false,
+        );
+        v::present(
+            path,
+            out,
+            "clientCorrelationId",
+            &self.client_correlation_id,
+        );
+        v::nested(path, out, "consumer", &self.consumer, false);
+        v::nested(
+            path,
+            out,
+            "deviceInformation",
+            &self.device_information,
+            true,
+        );
+        v::nested(
+            path,
+            out,
+            "paymentInformation",
+            &self.payment_information,
+            false,
+        );
+        v::nested(path, out, "tokenizedCard", &self.tokenized_card, false);
+        v::nested(path, out, "transactionData", &self.transaction_data, true);
+    }
+}
+/// Response for the Autofill transaction.
+#[doc(alias = "autofillCredentialsResponse200")]
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct AutofillCredentialsResponse200 {
+    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    #[serde(
+        rename = "clientCorrelationId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub client_correlation_id: Option<String>,
+    /// Transaction identifier.
+    #[serde(
+        rename = "instructionId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub instruction_id: Option<String>,
+    /// Signed payload containing the payment credentials.
+    #[serde(
+        rename = "signedPayload",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub signed_payload: Option<String>,
+    /// Status of the request. Always \`COMPLETED\` for the Autofill endpoint. Possible values: - \`COMPLETED\`
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -2201,6 +2501,73 @@ pub struct CompleteCheckoutResponseOrder {
     )]
     pub permalink_url: Option<String>,
 }
+/// Response for Credentials for instruction.
+#[doc(alias = "credentialsForInstructionResponse200")]
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct CredentialsForInstructionResponse200 {
+    /// Client Correlation Id used during the tokenization or during FIDO assertion.
+    #[serde(
+        rename = "clientCorrelationId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub client_correlation_id: Option<String>,
+    /// Unique instruction identifier.
+    #[serde(
+        rename = "instructionId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub instruction_id: Option<String>,
+    /// Card network of the credential.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub network: Option<String>,
+    /// Card expiration month, 2 digits.
+    #[serde(
+        rename = "panExpirationMonth",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_expiration_month: Option<String>,
+    /// Card expiration year, 4 digits.
+    #[serde(
+        rename = "panExpirationYear",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_expiration_year: Option<String>,
+    /// Last four digits of the card number.
+    #[serde(
+        rename = "panLastFour",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub pan_last_four: Option<String>,
+    /// Payment Account Reference, returned when available.
+    #[serde(
+        rename = "paymentAccountReference",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_account_reference: Option<String>,
+    /// Signed payload containing the payment credentials. A JWS-signed payload, or an encrypted-and-signed JWE when the merchant has an encryption key configured and encryptionOverride was not set to true.
+    #[serde(
+        rename = "signedPayload",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub signed_payload: Option<String>,
+    /// Status of the request. Always COMPLETED for this endpoint. Possible values: - \`COMPLETED\`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub status: Option<String>,
+}
 /// Processing and syndication status of a product feed job.
 #[doc(alias = "feedJobStatusResponse")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -2630,35 +2997,35 @@ pub struct IccAmountDetail {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub currency: Option<String>,
-    /// The total discount amount applied to the transaction.
+    /// (Optional) The total discount amount applied to the transaction.
     #[serde(
         rename = "discountAmount",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub discount_amount: Option<String>,
-    /// The total shipping and handling cost(amount) applied to the transaction.
+    /// (Optional) The total shipping and handling cost(amount) applied to the transaction.
     #[serde(
         rename = "handlingAmount",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub handling_amount: Option<String>,
-    /// The total shipping and handling cost(amount) applied to the transaction.
+    /// (Optional) The total shipping and handling cost(amount) applied to the transaction.
     #[serde(
         rename = "shippingAmount",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub shipping_amount: Option<String>,
-    /// The total transaction amount before any taxes or discounts are applied.
+    /// (Optional) The total transaction amount before any taxes or discounts are applied.
     #[serde(
         rename = "subTotalAmount",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub sub_total_amount: Option<String>,
-    /// The final amount that the customer needs to pay or paid.
+    /// (Required) The final amount that the customer needs to pay or paid.
     #[serde(
         rename = "totalAmount",
         skip_serializing_if = "Option::is_none",
@@ -2730,10 +3097,12 @@ impl v::Validate for IccAmountDetail {
         );
     }
 }
+/// (Optional)
 #[doc(alias = "iccLineItem")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccLineItem {
+    /// (Optional)
     #[serde(rename = "additionalInfo", skip_serializing_if = "Option::is_none")]
     pub additional_info: Option<Vec<IccLineItemAdditionalInfo>>,
     /// Amount Detail data. Breaks down the total transaction amount into components.
@@ -2742,21 +3111,21 @@ pub struct IccLineItem {
     /// Policies related to the item.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub policies: Option<IccLineItemPolicies>,
-    /// Name of the product.
+    /// (Optional) Name of the product.
     #[serde(
         rename = "productName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub product_name: Option<String>,
-    /// Unique identifier for the product.
+    /// (Optional) Unique identifier for the product.
     #[serde(
         rename = "productSku",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub product_sku: Option<String>,
-    /// URL of the product.
+    /// (Optional) URL of the product.
     #[serde(
         rename = "productUrl",
         skip_serializing_if = "Option::is_none",
@@ -2769,14 +3138,14 @@ pub struct IccLineItem {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub quantity: Option<String>,
-    /// The price of a single unit.
+    /// (Optional) The price of a single unit.
     #[serde(
         rename = "unitPrice",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub unit_price: Option<String>,
-    /// ISO 4217 currency code. Currency in which the unit price is expressed.
+    /// (Optional) ISO 4217 currency code. Currency in which the unit price is expressed.
     #[serde(
         rename = "unitPriceCurrency",
         skip_serializing_if = "Option::is_none",
@@ -2861,13 +3230,13 @@ impl v::Validate for IccLineItem {
 #[derive(Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccLineItemAdditionalInfo {
-    /// Key for the additional information.
+    /// (Optional) Key for the additional information.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub key: Option<String>,
-    /// Value for the additional information.
+    /// (Optional) Value for the additional information.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -2910,44 +3279,45 @@ impl v::Validate for IccLineItemAdditionalInfo {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccLineItemPolicies {
-    /// Any specific terms and conditions related to the cancellation of the order.
+    /// (Optional) Any specific terms and conditions related to the cancellation of the order.
     #[serde(
         rename = "cancellationPolicy",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub cancellation_policy: Option<String>,
-    /// Any specific terms and conditions related to the discount.
+    /// (Optional) Any specific terms and conditions related to the discount.
     #[serde(
         rename = "discountAndPromotions",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub discount_and_promotions: Option<String>,
-    /// Any specific terms and conditions related to the dispute.
+    /// (Optional) Any specific terms and conditions related to the dispute.
     #[serde(
         rename = "disputePolicy",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub dispute_policy: Option<String>,
+    /// (Optional)
     #[serde(rename = "propertyName", skip_serializing_if = "Option::is_none")]
     pub property_name: Option<::serde_json::Value>,
-    /// Any specific terms and conditions related to the refund.
+    /// (Optional) Any specific terms and conditions related to the refund.
     #[serde(
         rename = "refundPolicy",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub refund_policy: Option<String>,
-    /// Any specific terms and conditions related to the shipping.
+    /// (Optional) Any specific terms and conditions related to the shipping.
     #[serde(
         rename = "shippingPolicy",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub shipping_policy: Option<String>,
-    /// Any specific terms and conditions related to the sale, payment, use of the product.
+    /// (Optional) Any specific terms and conditions related to the sale, payment, use of the product.
     #[serde(
         rename = "termsAndConditions",
         skip_serializing_if = "Option::is_none",
@@ -3024,13 +3394,13 @@ impl v::Validate for IccLineItemPolicies {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccMerchantDescriptor {
-    /// ISO 3166-1 alpha-2 country code.
+    /// (Required) ISO 3166-1 alpha-2 country code of the merchant. This is the merchant's own country — it is not derived from the consumer's IP address or device country.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub country: Option<String>,
-    /// Merchant URL.
+    /// (Required) Merchant URL.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -3061,11 +3431,12 @@ impl v::Validate for IccMerchantDescriptor {
         );
     }
 }
-/// Details of the PAN associated with the enrolled card. Contains processor verification results.
+/// (Optional) Ignored for purchase intents created with Credentials for instruction.
 #[doc(alias = "iccPaymentInstrument")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccPaymentInstrument {
+    /// (Optional)
     #[serde(
         rename = "verificationResults",
         skip_serializing_if = "Option::is_none"
@@ -3083,17 +3454,18 @@ impl v::Validate for IccPaymentInstrument {
         );
     }
 }
+/// (Optional)
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccPaymentInstrumentVerificationResults {
-    /// Address verification result
+    /// (Optional) Address verification result
     #[serde(
         rename = "addressVerificationCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub address_verification_code: Option<String>,
-    /// Cvv2 verification result
+    /// (Optional) Cvv2 verification result
     #[serde(
         rename = "cvv2VerificationCode",
         skip_serializing_if = "Option::is_none",
@@ -3125,12 +3497,142 @@ impl v::Validate for IccPaymentInstrumentVerificationResults {
         );
     }
 }
-/// Shipping Details data.
+/// (Optional)
+#[doc(alias = "iccRetrievePaymentCredentialsLineItem")]
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct IccRetrievePaymentCredentialsLineItem {
+    /// (Optional)
+    #[serde(rename = "additionalInfo", skip_serializing_if = "Option::is_none")]
+    pub additional_info: Option<Vec<IccLineItemAdditionalInfo>>,
+    /// Amount Detail data. Breaks down the total transaction amount into components.
+    #[serde(rename = "amountDetail", skip_serializing_if = "Option::is_none")]
+    pub amount_detail: Option<IccAmountDetail>,
+    /// Policies related to the item.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub policies: Option<IccLineItemPolicies>,
+    /// (Optional) Name of the product.
+    #[serde(
+        rename = "productName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub product_name: Option<String>,
+    /// (Optional) Unique identifier for the product.
+    #[serde(
+        rename = "productSku",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub product_sku: Option<String>,
+    /// (Optional) URL of the product.
+    #[serde(
+        rename = "productUrl",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub product_url: Option<String>,
+    /// (Conditional) Quantity of the product.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub quantity: Option<String>,
+    /// (Optional) The price of a single unit.
+    #[serde(
+        rename = "unitPrice",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub unit_price: Option<String>,
+    /// (Optional) ISO 4217 currency code. Currency in which the unit price is expressed.
+    #[serde(
+        rename = "unitPriceCurrency",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub unit_price_currency: Option<String>,
+}
+impl v::Validate for IccRetrievePaymentCredentialsLineItem {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::list(
+            path,
+            out,
+            "additionalInfo",
+            &self.additional_info,
+            false,
+            (None, None),
+        );
+        v::nested(path, out, "amountDetail", &self.amount_detail, true);
+        v::nested(path, out, "policies", &self.policies, false);
+        v::string(
+            path,
+            out,
+            "productName",
+            &self.product_name,
+            false,
+            Some(0),
+            Some(10),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "productSku",
+            &self.product_sku,
+            false,
+            Some(0),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "productUrl",
+            &self.product_url,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "quantity",
+            &self.quantity,
+            false,
+            Some(0),
+            Some(10),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "unitPrice",
+            &self.unit_price,
+            false,
+            Some(1),
+            Some(12),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "unitPriceCurrency",
+            &self.unit_price_currency,
+            false,
+            Some(3),
+            Some(3),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// (Optional) Ignored for purchase intents created with Credentials for instruction.
 #[doc(alias = "iccShippingDetails")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct IccShippingDetails {
-    /// Method of shipping (e.g., Standard, Express)
+    /// (Optional) Method of shipping (e.g., Standard, Express)
     #[serde(
         rename = "shippingMethod",
         skip_serializing_if = "Option::is_none",
@@ -3148,6 +3650,39 @@ impl v::Validate for IccShippingDetails {
             false,
             Some(0),
             Some(128),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Tokenized Card data. Contains the network token reference for a payment card.
+#[doc(alias = "iccTokenizedCard")]
+#[derive(Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct IccTokenizedCard {
+    /// (Optional) A Token Reference Identifier for a card that can be used for payments. This identifier is used to reference a specific tokenized card across various operations.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub number: Option<String>,
+}
+impl ::std::fmt::Debug for IccTokenizedCard {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("IccTokenizedCard")
+            .field("number", &self.number.as_ref().map(|_| "[REDACTED]"))
+            .finish()
+    }
+}
+impl v::Validate for IccTokenizedCard {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "number",
+            &self.number,
+            false,
+            Some(1),
+            Some(255),
             Some(&crate::generated::patterns::P0),
         );
     }
@@ -3173,7 +3708,7 @@ pub struct IccTransactionResponsePendingEvents {
     /// Set of pending events.
     #[serde(rename = "pendingEvents", skip_serializing_if = "Option::is_none")]
     pub pending_events: Option<Vec<String>>,
-    /// Status of the Retrieve Payment Credentials request.
+    /// Status of the Retrieve Payment Credentials request. No signedPayload is included for any of these values. When pendingEvents is present, it lists what is outstanding; a DECLINED response may contain only clientCorrelationId, instructionId, and status. Possible values: - \`PENDING\` - complete the listed pendingEvents, or re-validate the credential and authentication data (for example, a stale or invalid FIDO value), then call this operation again. - \`EXPIRED\` - the purchase intent can no longer…
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -3315,6 +3850,188 @@ pub struct Iccv1UpdateCheckoutsessionsPayment {
 }
 impl v::Validate for Iccv1UpdateCheckoutsessionsPayment {
     fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
+}
+/// (Conditional) Consumer details for inline enrollment, used when the tokenized card is not yet enrolled. Required if the referenced token is unenrolled; optional otherwise (already-enrolled callers should pass consumerId via buyerInformation.merchantCustomerId).
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillConsumer {
+    /// (Required) Reference identifier of the consumer.
+    #[serde(
+        rename = "consumerId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub consumer_id: Option<String>,
+    /// (Optional) Consumer identities (one or more), used to identify the consumer during enrollment.
+    #[serde(rename = "consumerIdentities", skip_serializing_if = "Option::is_none")]
+    pub consumer_identities: Option<Vec<Iccv1tokensConsumerIdentity>>,
+    /// (Optional) ISO 3166-1 alpha-2 consumer country code.
+    #[serde(
+        rename = "countryCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country_code: Option<String>,
+    /// (Conditional) Consumer email address. At least one of emailAddress or mobileNumber must be provided when the consumer is being enrolled.
+    #[serde(
+        rename = "emailAddress",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub email_address: Option<String>,
+    /// (Optional) ISO 639-1 consumer language code.
+    #[serde(
+        rename = "languageCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub language_code: Option<String>,
+    /// (Conditional) Consumer mobile number. At least one of emailAddress or mobileNumber must be provided when the consumer is being enrolled.
+    #[serde(rename = "mobileNumber", skip_serializing_if = "Option::is_none")]
+    pub mobile_number: Option<Iccv1autofillConsumerMobileNumber>,
+}
+impl v::Validate for Iccv1autofillConsumer {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "consumerId", &self.consumer_id);
+        v::list(
+            path,
+            out,
+            "consumerIdentities",
+            &self.consumer_identities,
+            false,
+            (None, None),
+        );
+        v::nested(path, out, "mobileNumber", &self.mobile_number, false);
+    }
+}
+/// (Conditional) Consumer mobile number. At least one of emailAddress or mobileNumber must be provided when the consumer is being enrolled.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillConsumerMobileNumber {
+    /// (Required) Phone number country code as defined by the International Telecommunication Union.
+    #[serde(
+        rename = "countryCallingCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country_calling_code: Option<String>,
+    /// (Optional) Indicates whether the phone number is voice-only (cannot receive text messages).
+    #[serde(
+        rename = "numberIsVoiceOnly",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub number_is_voice_only: Option<bool>,
+    /// (Required) Phone number without country code.
+    #[serde(
+        rename = "phoneNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub phone_number: Option<String>,
+}
+impl v::Validate for Iccv1autofillConsumerMobileNumber {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "countryCallingCode", &self.country_calling_code);
+        v::present(path, out, "phoneNumber", &self.phone_number);
+    }
+}
+/// Transaction data for the Autofill transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillTransactionData {
+    /// Client reference information.
+    #[serde(
+        rename = "clientReferenceInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub client_reference_information:
+        Option<Iccv1instructionsinstructionIdcredentialsClientReferenceInformation>,
+    /// Merchant Information data for the Autofill transaction.
+    #[serde(
+        rename = "merchantInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub merchant_information: Option<Iccv1autofillTransactionDataMerchantInformation>,
+    /// Order information for the Autofill transaction.
+    #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
+    pub order_information: Option<Iccv1autofillTransactionDataOrderInformation>,
+}
+impl v::Validate for Iccv1autofillTransactionData {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(
+            path,
+            out,
+            "clientReferenceInformation",
+            &self.client_reference_information,
+            true,
+        );
+        v::nested(
+            path,
+            out,
+            "merchantInformation",
+            &self.merchant_information,
+            true,
+        );
+        v::nested(path, out, "orderInformation", &self.order_information, true);
+    }
+}
+/// Merchant Information data for the Autofill transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillTransactionDataMerchantInformation {
+    /// Merchant Descriptor data for the Autofill transaction. Unlike the regular MerchantDescriptor schema, country is not required here.
+    #[serde(rename = "merchantDescriptor", skip_serializing_if = "Option::is_none")]
+    pub merchant_descriptor:
+        Option<Iccv1autofillTransactionDataMerchantInformationMerchantDescriptor>,
+    /// (Required) Merchant name. Required for the Network's system to facilitate authentication. There is no separate merchantDescriptor.name field — provide the merchant name only here.
+    #[serde(
+        rename = "merchantName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_name: Option<String>,
+}
+impl v::Validate for Iccv1autofillTransactionDataMerchantInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(
+            path,
+            out,
+            "merchantDescriptor",
+            &self.merchant_descriptor,
+            true,
+        );
+        v::present(path, out, "merchantName", &self.merchant_name);
+    }
+}
+/// Merchant Descriptor data for the Autofill transaction. Unlike the regular MerchantDescriptor schema, country is not required here.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillTransactionDataMerchantInformationMerchantDescriptor {
+    /// (Required) Merchant URL.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub url: Option<String>,
+}
+impl v::Validate for Iccv1autofillTransactionDataMerchantInformationMerchantDescriptor {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "url", &self.url);
+    }
+}
+/// Order information for the Autofill transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1autofillTransactionDataOrderInformation {
+    /// Amount Detail data. Breaks down the total transaction amount into components.
+    #[serde(rename = "amountDetail", skip_serializing_if = "Option::is_none")]
+    pub amount_detail: Option<IccAmountDetail>,
+}
+impl v::Validate for Iccv1autofillTransactionDataOrderInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "amountDetail", &self.amount_detail, true);
+    }
 }
 /// Delivery address for the order.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -4043,17 +4760,847 @@ pub struct Iccv1checkoutsessionsResponsePayment {
     )]
     pub selected_instrument_id: Option<String>,
 }
+/// Agent identity, the agent's Token Requestor ID and, when the agent is not the token requestor, the agent signature.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionAgent {
+    /// (Required) Visa agent identifier, the agent's 11-digit Token Requestor ID. If you are using an open-source agent (OSA), set agentId to 11111111111.
+    #[serde(
+        rename = "agentId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub agent_id: Option<String>,
+    /// (Conditional) Agent signature for non-repudiation. Conditionality: Required when the agent is not the token requestor. Not provided for an Open-Source Agent.
+    #[serde(rename = "agentSignature", skip_serializing_if = "Option::is_none")]
+    pub agent_signature: Option<Iccv1credentialsforinstructionAgentSignature>,
+}
+impl v::Validate for Iccv1credentialsforinstructionAgent {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "agentId",
+            &self.agent_id,
+            true,
+            Some(11),
+            Some(11),
+            Some(&crate::generated::patterns::P73),
+        );
+        v::nested(path, out, "agentSignature", &self.agent_signature, false);
+    }
+}
+/// (Conditional) Agent signature for non-repudiation. Conditionality: Required when the agent is not the token requestor. Not provided for an Open-Source Agent.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionAgentSignature {
+    /// (Required) Base64-encoded signature of signatureInput.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub signature: Option<String>,
+    /// Agent data being signed.
+    #[serde(rename = "signatureInput", skip_serializing_if = "Option::is_none")]
+    pub signature_input: Option<Iccv1credentialsforinstructionAgentSignatureSignatureInput>,
+}
+impl v::Validate for Iccv1credentialsforinstructionAgentSignature {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "signature", &self.signature);
+        v::nested(path, out, "signatureInput", &self.signature_input, true);
+    }
+}
+/// Agent data being signed.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionAgentSignatureSignatureInput {
+    /// (Required) Algorithm used to generate or verify the signature. Possible values: - \`Ed25519\` - \`RS256\` - \`ES256\`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub alg: Option<String>,
+    /// (Required) UTC Unix epoch seconds when the signature was generated.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub created: Option<String>,
+    /// (Required) UTC Unix epoch seconds after which the signature is no longer valid.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub expires: Option<String>,
+    /// (Required) Identity of the public key used to verify the signature.
+    #[serde(
+        rename = "keyId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub key_id: Option<String>,
+    /// (Required) A value unique per request, used to prevent replay.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub nonce: Option<String>,
+    /// (Required) Signature purpose. Use the value documented on the operation you are calling. Possible values: - \`credential-request\` - \`confirmation-request\` - \`cancel-request\`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub tag: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionAgentSignatureSignatureInput {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "alg", &self.alg);
+        v::string(
+            path,
+            out,
+            "created",
+            &self.created,
+            true,
+            Some(1),
+            Some(12),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "expires",
+            &self.expires,
+            true,
+            Some(1),
+            Some(12),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "keyId",
+            &self.key_id,
+            true,
+            None,
+            Some(255),
+            None,
+        );
+        v::string(path, out, "nonce", &self.nonce, true, None, Some(255), None);
+        v::present(path, out, "tag", &self.tag);
+    }
+}
+/// Assurance data. Contains identity verification details that prove the consumer or device has been authenticated before the payment operation.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionAssuranceData {
+    /// (Optional) Additional data related to assurance.
+    #[serde(
+        rename = "additionalData",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub additional_data: Option<String>,
+    /// Authenticated Identities data. Contains the identity assertion from the authentication provider.
+    #[serde(
+        rename = "authenticatedIdentities",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub authenticated_identities: Option<Iccv1tokensAuthenticatedIdentities>,
+    /// Authentication Context data. Describes the authentication action performed.
+    #[serde(
+        rename = "authenticationContext",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub authentication_context: Option<Iccv1tokensAuthenticationContext>,
+    /// (Required) Entity that performed the verification. Possible values: - \`10\` - Visa - \`20\` - the wallet provider - \`30\` - the agent - \`40\` - the agent enabler
+    #[serde(
+        rename = "verificationEntity",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub verification_entity: Option<String>,
+    /// (Optional) Event where the verification occurred. Possible values: - \`01\` - Payment transaction - \`02\` - Add card/Card enrollment - \`03\` - Profile access - \`04\` - Account verification
+    #[serde(rename = "verificationEvents", skip_serializing_if = "Option::is_none")]
+    pub verification_events: Option<Vec<String>>,
+    /// (Required) Method of the verification. Possible values: - \`02\` - App-based authentication - \`04\` - One-time passcode - \`21\` - Visa Token Service step-up: Device binding - \`22\` - Visa Token Service step-up: Cardholder verification - \`23\` - FIDO2
+    #[serde(
+        rename = "verificationMethod",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub verification_method: Option<String>,
+    /// (Required) Result of the verification. Possible values: - \`01\` - Verified - \`02\` - Not Verified - \`03\` - Not performed - \`04\` - Not required - \`21\` - Not allowed
+    #[serde(
+        rename = "verificationResults",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub verification_results: Option<String>,
+    /// (Required) Date and time the verification occurred. UTC time in Unix epoch format.
+    #[serde(
+        rename = "verificationTimestamp",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub verification_timestamp: Option<String>,
+    /// (Optional) Type of the verification data. Possible values: - \`CARDHOLDER\` (Default) - \`DEVICE\`
+    #[serde(
+        rename = "verificationType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub verification_type: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionAssuranceData {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(
+            path,
+            out,
+            "authenticatedIdentities",
+            &self.authenticated_identities,
+            false,
+        );
+        v::present(path, out, "verificationEntity", &self.verification_entity);
+        v::present(path, out, "verificationMethod", &self.verification_method);
+        v::present(path, out, "verificationResults", &self.verification_results);
+        v::string(
+            path,
+            out,
+            "verificationTimestamp",
+            &self.verification_timestamp,
+            true,
+            Some(1),
+            Some(12),
+            Some(&crate::generated::patterns::P1),
+        );
+    }
+}
+/// Consumer billing information used to identify the consumer for this request.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionBillTo {
+    /// (Required) Consumer-provided country code. ISO 3166-1 alpha-2 country code.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country: Option<String>,
+    /// (Required) Phone number country code as defined by the International Telecommunication Union.
+    #[serde(
+        rename = "countryCallingCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country_calling_code: Option<String>,
+    /// (Required) Phone number without country code.
+    #[serde(
+        rename = "phoneNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub phone_number: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionBillTo {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "country",
+            &self.country,
+            true,
+            Some(2),
+            Some(2),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "countryCallingCode",
+            &self.country_calling_code,
+            true,
+            Some(1),
+            Some(4),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "phoneNumber",
+            &self.phone_number,
+            true,
+            Some(4),
+            Some(14),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Buyer information identifying the consumer making this request.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionBuyerInformation {
+    /// (Conditional) Consumer-provided language choice. ISO 639-1 code. Required when the consumer is not yet enrolled.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub language: Option<String>,
+    /// (Required) Reference identifier of the consumer. The request is rejected without it.
+    #[serde(
+        rename = "merchantCustomerId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_customer_id: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionBuyerInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "language",
+            &self.language,
+            false,
+            Some(2),
+            Some(2),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "merchantCustomerId",
+            &self.merchant_customer_id,
+            true,
+            Some(0),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Mandate data. Defines the consumer's spending authorization available to this request, including merchant preferences and amount limits.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionMandates {
+    /// Decline Threshold data. Defines the maximum transaction amount the consumer is willing to authorize under this mandate.
+    #[serde(rename = "declineThreshold", skip_serializing_if = "Option::is_none")]
+    pub decline_threshold: Option<Iccv1instructionsDeclineThreshold>,
+    /// (Required) UTC time in Unix epoch seconds, maximum 12 characters. The maximum allowed duration varies by region. Must be a future time. If it is in the past, the request is rejected with HTTP 400 and the message "effectiveUntilTime must be a future time"; send a future value and retry.
+    #[serde(
+        rename = "effectiveUntilTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub effective_until_time: Option<String>,
+    /// (Required) Unique identifier for this mandate within this request. Generate a new mandateId for each new or changed mandate; do not reuse one.
+    #[serde(
+        rename = "mandateId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub mandate_id: Option<String>,
+    /// (Optional) Merchant category description.
+    #[serde(
+        rename = "merchantCategory",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_category: Option<String>,
+    /// (Optional) User merchant preference.
+    #[serde(
+        rename = "preferredMerchantName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub preferred_merchant_name: Option<String>,
+    /// (Optional) Quantity of the product.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub quantity: Option<String>,
+    /// Frequency of the transaction. Specifies how often the transaction occurs. If the mandate contains a recurring instruction, a recurring frequency must be provided and the request.isRecurring flag should be set to true.
+    #[serde(
+        rename = "recurringPaymentInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub recurring_payment_information: Option<Iccv1instructionsRecurringPaymentInformation>,
+}
+impl v::Validate for Iccv1credentialsforinstructionMandates {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "declineThreshold", &self.decline_threshold, true);
+        v::string(
+            path,
+            out,
+            "effectiveUntilTime",
+            &self.effective_until_time,
+            true,
+            Some(0),
+            Some(12),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "mandateId",
+            &self.mandate_id,
+            true,
+            Some(0),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "merchantCategory",
+            &self.merchant_category,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "preferredMerchantName",
+            &self.preferred_merchant_name,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "quantity",
+            &self.quantity,
+            false,
+            Some(0),
+            Some(10),
+            None,
+        );
+    }
+}
+/// Transaction data for this request.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionData {
+    /// Client reference information.
+    #[serde(
+        rename = "clientReferenceInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub client_reference_information:
+        Option<Iccv1instructionsinstructionIdcredentialsClientReferenceInformation>,
+    /// (Required) The single mandate from mandates that this credential draws against. Exactly one entry must be supplied; supplying more than one is rejected with HTTP 400.
+    #[serde(
+        rename = "mandateReferenceData",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mandate_reference_data:
+        Option<Vec<Iccv1credentialsforinstructionTransactionDataMandateReferenceData>>,
+    /// Merchant information for this transaction.
+    #[serde(
+        rename = "merchantInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub merchant_information:
+        Option<Iccv1credentialsforinstructionTransactionDataMerchantInformation>,
+    /// Order information for this transaction.
+    #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
+    pub order_information: Option<Iccv1credentialsforinstructionTransactionDataOrderInformation>,
+    /// Payment options for this transaction.
+    #[serde(rename = "paymentOptions", skip_serializing_if = "Option::is_none")]
+    pub payment_options: Option<Iccv1credentialsforinstructionTransactionDataPaymentOptions>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionData {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(
+            path,
+            out,
+            "clientReferenceInformation",
+            &self.client_reference_information,
+            true,
+        );
+        v::list(
+            path,
+            out,
+            "mandateReferenceData",
+            &self.mandate_reference_data,
+            true,
+            (Some(1), Some(1)),
+        );
+        v::nested(
+            path,
+            out,
+            "merchantInformation",
+            &self.merchant_information,
+            true,
+        );
+        v::nested(path, out, "orderInformation", &self.order_information, true);
+    }
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionDataMandateReferenceData {
+    /// (Required) Unique identifier of the mandate (from mandates) this credential draws against.
+    #[serde(
+        rename = "mandateId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub mandate_id: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionDataMandateReferenceData {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "mandateId",
+            &self.mandate_id,
+            true,
+            Some(1),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Merchant information for this transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionDataMerchantInformation {
+    /// (Optional) Merchant's top-level domain.
+    #[serde(
+        rename = "domainName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub domain_name: Option<String>,
+    /// (Optional) Merchant's preferred locale. For example \["en\_US","fr\_CA"\] — \[ISO 639-1 code\] \[ISO 3166-1 alpha-2 country code\].
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub language: Option<String>,
+    /// Merchant Descriptor data.
+    #[serde(rename = "merchantDescriptor", skip_serializing_if = "Option::is_none")]
+    pub merchant_descriptor: Option<IccMerchantDescriptor>,
+    /// (Optional) Identifier of the merchant, when known.
+    #[serde(
+        rename = "merchantId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_id: Option<String>,
+    /// (Required) Merchant name. Required for the Network's system to facilitate authentication. Maximum length 40 characters. There is no separate merchantDescriptor.name field — provide the merchant name only here.
+    #[serde(
+        rename = "merchantName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_name: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionDataMerchantInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "domainName",
+            &self.domain_name,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P1),
+        );
+        v::string(
+            path,
+            out,
+            "language",
+            &self.language,
+            false,
+            Some(5),
+            Some(5),
+            Some(&crate::generated::patterns::P1),
+        );
+        v::nested(
+            path,
+            out,
+            "merchantDescriptor",
+            &self.merchant_descriptor,
+            true,
+        );
+        v::string(
+            path,
+            out,
+            "merchantId",
+            &self.merchant_id,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P1),
+        );
+        v::string(
+            path,
+            out,
+            "merchantName",
+            &self.merchant_name,
+            true,
+            Some(0),
+            Some(40),
+            Some(&crate::generated::patterns::P1),
+        );
+    }
+}
+/// Order information for this transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionDataOrderInformation {
+    /// Amount Detail data. Breaks down the total transaction amount into components.
+    #[serde(rename = "amountDetail", skip_serializing_if = "Option::is_none")]
+    pub amount_detail: Option<IccAmountDetail>,
+    /// Billing address.
+    #[serde(rename = "billingAddress", skip_serializing_if = "Option::is_none")]
+    pub billing_address:
+        Option<Iccv1credentialsforinstructionTransactionDataOrderInformationBillingAddress>,
+    /// (Optional) An indication of the manner in which the purchased goods are to be delivered. Possible values: - \`NO\_DELIVERY\` - \`ADDRESS\_BILLING\` - \`ADDRESS\_ON\_FILE\` - \`ADDRESS\_OTHER\` - \`PICKUP\` - \`ELECTRONIC\`
+    #[serde(
+        rename = "deliveryMethod",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub delivery_method: Option<String>,
+    /// Shipping information.
+    #[serde(rename = "shipTo", skip_serializing_if = "Option::is_none")]
+    pub ship_to: Option<Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionDataOrderInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "amountDetail", &self.amount_detail, true);
+        v::nested(path, out, "billingAddress", &self.billing_address, false);
+        v::nested(path, out, "shipTo", &self.ship_to, false);
+    }
+}
+/// Billing address.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionDataOrderInformationBillingAddress {
+    /// (Optional) Address line 1.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub address1: Option<String>,
+    /// (Optional) Address line 2.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub address2: Option<String>,
+    /// (Optional) Address line 3.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub address3: Option<String>,
+    /// (Conditional) Reference identifier of the address. Optional when address fields are provided directly.
+    #[serde(
+        rename = "addressId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub address_id: Option<String>,
+    /// (Optional) State or province of the billing address. Recommended format is ISO 3166-2 (ISO 3166-1 alpha-2 country code followed by a 1-3 character subdivision code).
+    #[serde(
+        rename = "administrativeArea",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub administrative_area: Option<String>,
+    /// (Required) ISO 3166-1 alpha-2 country code of the billing address.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country: Option<String>,
+    /// (Optional) Date and time the address was created. UTC time in Unix epoch format.
+    #[serde(
+        rename = "createTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub create_time: Option<String>,
+    /// (Optional) Date and time the address was last used. UTC time in Unix epoch format.
+    #[serde(
+        rename = "lastUsedTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub last_used_time: Option<String>,
+    /// (Optional) City of the billing address.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub locality: Option<String>,
+    /// (Optional) Name of the business, community, or care-of name on the billing address.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub name: Option<String>,
+    /// (Optional) Postal/zip code of the billing address.
+    #[serde(
+        rename = "postalCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub postal_code: Option<String>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionDataOrderInformationBillingAddress {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "address1",
+            &self.address1,
+            false,
+            Some(0),
+            Some(75),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "address2",
+            &self.address2,
+            false,
+            Some(0),
+            Some(75),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "address3",
+            &self.address3,
+            false,
+            Some(0),
+            Some(75),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "addressId",
+            &self.address_id,
+            false,
+            Some(36),
+            Some(36),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "administrativeArea",
+            &self.administrative_area,
+            false,
+            Some(0),
+            Some(30),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "country",
+            &self.country,
+            true,
+            Some(2),
+            Some(2),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "createTime",
+            &self.create_time,
+            false,
+            Some(0),
+            Some(12),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "lastUsedTime",
+            &self.last_used_time,
+            false,
+            Some(0),
+            Some(12),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "locality",
+            &self.locality,
+            false,
+            Some(0),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "name",
+            &self.name,
+            false,
+            Some(0),
+            Some(100),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "postalCode",
+            &self.postal_code,
+            false,
+            Some(1),
+            Some(16),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Payment options for this transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1credentialsforinstructionTransactionDataPaymentOptions {
+    /// (Optional) Type of dynamic data required on the payment credentials. Possible values: - \`CARD\_APPLICATION\_CRYPTOGRAM\_SHORT\_FORM\` (Default) - \`DYNAMIC\_CARD\_SECURITY\_CODE\` - \`NONE\`
+    #[serde(
+        rename = "dynamicDataType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub dynamic_data_type: Option<String>,
+    /// (Optional) When true, return the payment credentials as a signed-but-not-encrypted payload even if a merchant encryption key is configured. Default false.
+    #[serde(
+        rename = "encryptionOverride",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub encryption_override: Option<bool>,
+}
+impl v::Validate for Iccv1credentialsforinstructionTransactionDataPaymentOptions {
+    fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
+}
 /// Decline Threshold data. Defines the maximum transaction amount the consumer is willing to authorize under this mandate.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsDeclineThreshold {
-    /// Transaction Decline Threshold amount.
+    /// (Required) Transaction Decline Threshold amount.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub amount: Option<String>,
-    /// ISO 4217 currency code. Currency in which the Transaction Decline Threshold amount is expressed.
+    /// (Required) Any 3-character ISO 4217 currency code is accepted; there is no additional currency restriction. Currency in which the Transaction Decline Threshold amount is expressed.
     #[serde(
         rename = "currencyCode",
         skip_serializing_if = "Option::is_none",
@@ -4068,7 +5615,7 @@ impl v::Validate for Iccv1instructionsDeclineThreshold {
             out,
             "amount",
             &self.amount,
-            false,
+            true,
             Some(1),
             Some(12),
             Some(&crate::generated::patterns::P1),
@@ -4078,7 +5625,7 @@ impl v::Validate for Iccv1instructionsDeclineThreshold {
             out,
             "currencyCode",
             &self.currency_code,
-            false,
+            true,
             Some(3),
             Some(3),
             Some(&crate::generated::patterns::P1),
@@ -4092,48 +5639,48 @@ pub struct Iccv1instructionsMandates {
     /// Decline Threshold data. Defines the maximum transaction amount the consumer is willing to authorize under this mandate.
     #[serde(rename = "declineThreshold", skip_serializing_if = "Option::is_none")]
     pub decline_threshold: Option<Iccv1instructionsDeclineThreshold>,
-    /// Description of the product.
+    /// (Required) Description of the product.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub description: Option<String>,
-    /// UTC time in Unix epoch format.
+    /// (Required) UTC time in Unix epoch seconds, maximum 12 characters. The maximum allowed duration varies by region. Must be a future time when you initiate or update a purchase intent. If it is in the past, the request is rejected with HTTP 400 and the message "effectiveUntilTime must be a future time"; send a future value and retry. Once this time passes, retrieving payment credentials for the purchase intent returns a DECLINED status; create a new purchase intent.
     #[serde(
         rename = "effectiveUntilTime",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub effective_until_time: Option<String>,
-    /// Unique identifier with in the context of a purchase-intent for the mandate. Assigned by Partner. Id shall not be reused when a mandate is updated/deleted.
+    /// (Required) Unique identifier with in the context of a purchase-intent for the mandate. Assigned by Partner. Id shall not be reused when a mandate is updated/deleted. The service does not check for reuse, so your integration must generate a new mandateId for each new or changed mandate.
     #[serde(
         rename = "mandateId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub mandate_id: Option<String>,
-    /// Merchant category Description.
+    /// (Optional) Merchant category Description.
     #[serde(
         rename = "merchantCategory",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_category: Option<String>,
-    /// Merchant category Code. Once it is checked, it has to be valid merchant category code. Ex:" 5311"
+    /// (Optional) Merchant category Code. Once it is checked, it has to be valid merchant category code. Ex:" 5311"
     #[serde(
         rename = "merchantCategoryCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_category_code: Option<String>,
-    /// User merchant preference.
+    /// (Optional) User merchant preference.
     #[serde(
         rename = "preferredMerchantName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub preferred_merchant_name: Option<String>,
-    /// Quantity of the product.
+    /// (Optional) Quantity of the product.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4225,7 +5772,7 @@ impl v::Validate for Iccv1instructionsMandates {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsRecurringPaymentInformation {
-    /// Frequency of the transaction. Possible values: - \`WEEKLY\` - \`MONTHLY\` - \`YEARLY\`
+    /// (Optional) Frequency of the transaction. Possible values: - \`WEEKLY\` - \`MONTHLY\` - \`YEARLY\`
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4245,13 +5792,28 @@ pub struct Iccv1instructionsinstructionIdconfirmationsConfirmationData {
     )]
     pub client_reference_information:
         Option<Iccv1instructionsinstructionIdcredentialsClientReferenceInformation>,
-    /// Merchant Information data
+    /// (Optional) For purchase intents created with Credentials for instruction only. Order and shipping data in JWE form; decrypted only in the event of a dispute. Optional even for the VIC V2 bundle API, where the instruction was created by /icc/v1/credentials-for-instruction; send it when you want the order and shipping details kept on record for dispute resolution.
+    #[serde(
+        rename = "encryptedPurchaseData",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub encrypted_purchase_data: Option<String>,
+    /// (Conditional) Required with exactly one entry for purchase intents created with Credentials for instruction; optional for other purchase intents.
+    #[serde(
+        rename = "mandateReferenceData",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mandate_reference_data:
+        Option<Vec<Iccv1instructionsinstructionIdconfirmationsMandateReferenceData>>,
+    /// (Optional) Merchant Information data
     #[serde(
         rename = "merchantInformation",
         skip_serializing_if = "Option::is_none"
     )]
     pub merchant_information:
         Option<Iccv1instructionsinstructionIdconfirmationsMerchantInformation>,
+    /// (Conditional) Required (with amountDetail) for purchase intents created with Credentials for instruction; optional for other purchase intents.
     #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
     pub order_information: Option<Iccv1instructionsinstructionIdconfirmationsOrderInformation>,
     /// Payment/Transaction Confirmation Data provided by the payment processor/acquirer.
@@ -4270,6 +5832,24 @@ impl v::Validate for Iccv1instructionsinstructionIdconfirmationsConfirmationData
             "clientReferenceInformation",
             &self.client_reference_information,
             true,
+        );
+        v::string(
+            path,
+            out,
+            "encryptedPurchaseData",
+            &self.encrypted_purchase_data,
+            false,
+            None,
+            Some(512000),
+            None,
+        );
+        v::list(
+            path,
+            out,
+            "mandateReferenceData",
+            &self.mandate_reference_data,
+            false,
+            (None, None),
         );
         v::nested(
             path,
@@ -4294,25 +5874,62 @@ impl v::Validate for Iccv1instructionsinstructionIdconfirmationsConfirmationData
         );
     }
 }
-/// Merchant Information data
+/// Mandate reference data for a confirmation event.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1instructionsinstructionIdconfirmationsMandateReferenceData {
+    /// (Required) Unique mandate identifier associated with the transaction.
+    #[serde(
+        rename = "mandateId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub mandate_id: Option<String>,
+    /// (Required) Current status of the mandate. For purchase intents created with Credentials for instruction, possible values: - \`ACTIVE\` - \`COMPLETED\` - set this when transactionStatus is APPROVED and the mandate is fulfilled.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub status: Option<String>,
+}
+impl v::Validate for Iccv1instructionsinstructionIdconfirmationsMandateReferenceData {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "mandateId",
+            &self.mandate_id,
+            true,
+            Some(0),
+            Some(50),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::present(path, out, "status", &self.status);
+    }
+}
+/// (Optional) Merchant Information data
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdconfirmationsMerchantInformation {
-    /// Merchant Category Code (MCC). Describes the merchant's type of business, product or service
+    /// (Optional) Merchant Category Code (MCC). Describes the merchant's type of business, product or service. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "categoryCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub category_code: Option<String>,
-    /// Reference identifier of the Merchant
+    /// (Optional) Used for purchase intents created with Credentials for instruction. Optional even for the VIC V2 bundle API, where the instruction was created by /icc/v1/credentials-for-instruction; send url to record the merchant's full URL with the confirmed transaction.
+    #[serde(rename = "merchantDescriptor", skip_serializing_if = "Option::is_none")]
+    pub merchant_descriptor:
+        Option<Iccv1instructionsinstructionIdconfirmationsMerchantInformationMerchantDescriptor>,
+    /// (Optional) Reference identifier of the Merchant
     #[serde(
         rename = "merchantId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_id: Option<String>,
-    /// Merchant name
+    /// (Optional) Merchant name
     #[serde(
         rename = "merchantName",
         skip_serializing_if = "Option::is_none",
@@ -4354,42 +5971,60 @@ impl v::Validate for Iccv1instructionsinstructionIdconfirmationsMerchantInformat
         );
     }
 }
+/// (Optional) Used for purchase intents created with Credentials for instruction. Optional even for the VIC V2 bundle API, where the instruction was created by /icc/v1/credentials-for-instruction; send url to record the merchant's full URL with the confirmed transaction.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1instructionsinstructionIdconfirmationsMerchantInformationMerchantDescriptor {
+    /// (Optional) Merchant URL.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub url: Option<String>,
+}
+impl v::Validate
+    for Iccv1instructionsinstructionIdconfirmationsMerchantInformationMerchantDescriptor
+{
+    fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
+}
+/// (Conditional) Required (with amountDetail) for purchase intents created with Credentials for instruction; optional for other purchase intents.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdconfirmationsOrderInformation {
     /// Amount Detail data. Breaks down the total transaction amount into components.
     #[serde(rename = "amountDetail", skip_serializing_if = "Option::is_none")]
     pub amount_detail: Option<IccAmountDetail>,
-    /// Shipping carrier or provider
+    /// (Optional) Shipping carrier or provider. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub carrier: Option<String>,
-    /// Expected delivery date for the order (UTC time in Epoch format)
+    /// (Optional) Expected delivery date for the order (UTC time in Epoch format). Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "expectedDeliveryDate",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub expected_delivery_date: Option<String>,
+    /// (Optional) Ignored for purchase intents created with Credentials for instruction.
     #[serde(rename = "lineItems", skip_serializing_if = "Option::is_none")]
     pub line_items: Option<Vec<Iccv1instructionsinstructionIdcredentialsOrderInformationLineItems>>,
-    /// Order date (UTC time in Epoch format)
+    /// (Optional) Order date (UTC time in Epoch format). Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "orderDate",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub order_date: Option<String>,
-    /// Unique identifier for the order
+    /// (Optional) Unique identifier for the order. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "orderId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub order_id: Option<String>,
-    /// Status of the order
+    /// (Optional) Status of the order. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "orderStatus",
         skip_serializing_if = "Option::is_none",
@@ -4399,10 +6034,10 @@ pub struct Iccv1instructionsinstructionIdconfirmationsOrderInformation {
     /// Shipping information.
     #[serde(rename = "shipTo", skip_serializing_if = "Option::is_none")]
     pub ship_to: Option<Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo>,
-    /// Shipping Details data.
+    /// (Optional) Ignored for purchase intents created with Credentials for instruction.
     #[serde(rename = "shippingDetails", skip_serializing_if = "Option::is_none")]
     pub shipping_details: Option<IccShippingDetails>,
-    /// Tracking ID for the shipment
+    /// (Optional) Tracking ID for the shipment. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "trackingId",
         skip_serializing_if = "Option::is_none",
@@ -4412,7 +6047,7 @@ pub struct Iccv1instructionsinstructionIdconfirmationsOrderInformation {
 }
 impl v::Validate for Iccv1instructionsinstructionIdconfirmationsOrderInformation {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
-        v::nested(path, out, "amountDetail", &self.amount_detail, false);
+        v::nested(path, out, "amountDetail", &self.amount_detail, true);
         v::string(
             path,
             out,
@@ -4489,7 +6124,7 @@ impl v::Validate for Iccv1instructionsinstructionIdconfirmationsOrderInformation
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdconfirmationsProcessorInformation {
-    /// Acquirer Reference Number. Reference number assigned by the acquirer
+    /// (Optional) Acquirer Reference Number. Reference number assigned by the acquirer. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "acquirerReferenceNumber",
         skip_serializing_if = "Option::is_none",
@@ -4499,66 +6134,66 @@ pub struct Iccv1instructionsinstructionIdconfirmationsProcessorInformation {
     /// Amount Detail data. Breaks down the total transaction amount into components.
     #[serde(rename = "amountDetail", skip_serializing_if = "Option::is_none")]
     pub amount_detail: Option<IccAmountDetail>,
-    /// Authorization code. Returned when the processor returns this value
+    /// (Optional) Authorization code. Returned when the processor returns this value. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "approvalCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub approval_code: Option<String>,
-    /// A unique reference ID that represents the dynamic data associated with a transaction
+    /// (Optional) A unique reference ID that represents the dynamic data associated with a transaction. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "dynamicDataId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub dynamic_data_id: Option<String>,
-    /// Method of entering payment card information Possible values: - 'EMV' - 'CONTACTLESS' - 'MANUAL' - 'ECOMMERCE' - 'WALLET'
+    /// (Optional) Method of entering payment card information Possible values: - 'EMV' - 'CONTACTLESS' - 'MANUAL' - 'ECOMMERCE' - 'WALLET'
     #[serde(
         rename = "entryMode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub entry_mode: Option<String>,
-    /// Details of the PAN associated with the enrolled card. Contains processor verification results.
+    /// (Optional) Ignored for purchase intents created with Credentials for instruction.
     #[serde(rename = "paymentInstrument", skip_serializing_if = "Option::is_none")]
     pub payment_instrument: Option<IccPaymentInstrument>,
-    /// 2 Digit Response code sent directly from the payment processor
+    /// (Optional) 2 Digit Response code sent directly from the payment processor. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "responseCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub response_code: Option<String>,
-    /// Unique number to identify the transaction. It is used with other data elements to identify and track all messages related to a transaction
+    /// (Optional) Unique number to identify the transaction. It is used with other data elements to identify and track all messages related to a transaction. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "retrievalReferenceNumber",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub retrieval_reference_number: Option<String>,
-    /// System Trace Audit Number. Audit number assigned by the payment network
+    /// (Optional) System Trace Audit Number. Audit number assigned by the payment network. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "systemTraceAuditNumber",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub system_trace_audit_number: Option<String>,
-    /// Status of payment transaction Possible values: - 'APPROVED' - 'DECLINED' - 'PENDING' - 'ERROR' - 'CANCELLED'
+    /// (Required) Status of payment transaction Possible values: - 'APPROVED' - 'DECLINED' - 'PENDING' - 'ERROR' - 'CANCELLED'
     #[serde(
         rename = "transactionStatus",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub transaction_status: Option<String>,
-    /// Date and time of the transaction (UTC time in Epoch format)
+    /// (Required) Date and time of the transaction (UTC time in Epoch format)
     #[serde(
         rename = "transactionTimestamp",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub transaction_timestamp: Option<String>,
-    /// Type of payment transaction Possible values: - 'PURCHASE' - 'AUTHORIZATION' - 'CAPTURE' - 'REFUND' - 'REVERSAL' - 'VERIFICATION' - 'CHARGEBACK' - 'FRAUD'
+    /// (Conditional) Type of payment transaction. Required for other purchase intents; ignored for purchase intents created with Credentials for instruction. Purchase intents created with Credentials for instruction are those whose instruction was created by /icc/v1/credentials-for-instruction (the VIC V2 bundle API), which has no transaction type. Possible values: - 'PURCHASE' - 'AUTHORIZATION' - 'CAPTURE' - 'REFUND' - 'REVERSAL' - 'VERIFICATION' - 'CHARGEBACK' - 'FRAUD'
     #[serde(
         rename = "transactionType",
         skip_serializing_if = "Option::is_none",
@@ -4642,32 +6277,31 @@ impl v::Validate for Iccv1instructionsinstructionIdconfirmationsProcessorInforma
             out,
             "transactionTimestamp",
             &self.transaction_timestamp,
-            false,
+            true,
             Some(1),
             Some(12),
             Some(&crate::generated::patterns::P0),
         );
-        v::present(path, out, "transactionType", &self.transaction_type);
     }
 }
 /// Attachment data.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsAttachments {
-    /// Image(Binary) in Base64 encoded with no padding.
+    /// (Required when an attachment is sent) Image(Binary) in Base64 encoded with no padding.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub content: Option<String>,
-    /// Content Type of the image. For example - image/jpeg, image/png, application/pdf etc.
+    /// (Required when an attachment is sent) Content Type of the image. For example - image/jpeg, image/png, application/pdf etc.
     #[serde(
         rename = "contentType",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub content_type: Option<String>,
-    /// Type/Name of the image. For example - product, payment confirmation, cart etc.
+    /// (Required when an attachment is sent) Type/Name of the image. For example - product, payment confirmation, cart etc.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4681,7 +6315,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsAttachments {
             out,
             "content",
             &self.content,
-            false,
+            true,
             Some(0),
             Some(4098),
             Some(&crate::generated::patterns::P0),
@@ -4691,7 +6325,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsAttachments {
             out,
             "contentType",
             &self.content_type,
-            false,
+            true,
             Some(0),
             Some(30),
             Some(&crate::generated::patterns::P0),
@@ -4701,7 +6335,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsAttachments {
             out,
             "name",
             &self.name,
-            false,
+            true,
             Some(0),
             Some(50),
             Some(&crate::generated::patterns::P0),
@@ -4712,7 +6346,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsAttachments {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsClientReferenceInformation {
-    /// A distinct identifier for this order/line item. This ID will act as a reference to connect this line item with payment details, payment transactions, and confirmation events.
+    /// (Required) A distinct identifier for this order/line item. This ID will act as a reference to connect this line item with payment details, payment transactions, and confirmation events.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4736,7 +6370,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsClientReferenceInf
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsMandateReferenceData {
-    /// (Conditional) Unique Mandate identifier associated with the Transaction.
+    /// (Conditional) Unique Mandate identifier associated with the Transaction. For purchase intents created with Credentials for instruction, must reference a mandate from the original instruction.
     #[serde(
         rename = "mandateId",
         skip_serializing_if = "Option::is_none",
@@ -4752,7 +6386,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsMandateReferenceDa
             "mandateId",
             &self.mandate_id,
             false,
-            Some(0),
+            Some(1),
             Some(50),
             Some(&crate::generated::patterns::P0),
         );
@@ -4762,7 +6396,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsMandateReferenceDa
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsMerchantInformation {
-    /// (Conditional) Code associated with Merchant Category. Describes the merchant's type of business, product or service. If it is checked, it has to be valid value. Ex, "5311"
+    /// (Conditional) Code associated with Merchant Category. Describes the merchant's type of business, product or service. If it is checked, it has to be valid value. Ex, "5311" Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "categoryCode",
         skip_serializing_if = "Option::is_none",
@@ -4776,7 +6410,7 @@ pub struct Iccv1instructionsinstructionIdcredentialsMerchantInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub domain_name: Option<String>,
-    /// Merchant's preferred locale. For example:\["en\_US","fr\_CA"\] ISO language country pair. \[ISO 639-1 Code\] \[ISO 3166-1 alpha-2 country code\]
+    /// (Optional) Merchant's preferred locale. For example:\["en\_US","fr\_CA"\] ISO language country pair. \[ISO 639-1 Code\] \[ISO 3166-1 alpha-2 country code\]
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4792,7 +6426,7 @@ pub struct Iccv1instructionsinstructionIdcredentialsMerchantInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_id: Option<String>,
-    /// Merchant name. Required for the Network's system to facilitate authentication.
+    /// (Required) Merchant name. Required for the Network's system to facilitate authentication. Maximum length 40 characters. There is no separate merchantDescriptor.name field — provide the merchant name only here.
     #[serde(
         rename = "merchantName",
         skip_serializing_if = "Option::is_none",
@@ -4861,7 +6495,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsMerchantInformatio
         );
     }
 }
-/// Order information.
+/// (Required) Order information for this transaction.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsOrderInformation {
@@ -4875,8 +6509,11 @@ pub struct Iccv1instructionsinstructionIdcredentialsOrderInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub delivery_method: Option<String>,
+    /// (Optional) Ignored for purchase intents created with Credentials for instruction.
     #[serde(rename = "lineItems", skip_serializing_if = "Option::is_none")]
-    pub line_items: Option<Vec<Iccv1instructionsinstructionIdcredentialsOrderInformationLineItems>>,
+    pub line_items: Option<
+        Vec<Iccv1instructionsinstructionIdcredentialsTransactionDataOrderInformationLineItems>,
+    >,
     /// Shipping information.
     #[serde(rename = "shipTo", skip_serializing_if = "Option::is_none")]
     pub ship_to: Option<Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo>,
@@ -4899,6 +6536,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsOrderInformation {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsOrderInformationLineItems {
+    /// (Optional)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub items: Option<IccLineItem>,
 }
@@ -4917,13 +6555,13 @@ pub struct Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub address1: Option<String>,
-    /// Address line 2.
+    /// (Optional) Address line 2.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub address2: Option<String>,
-    /// Address line 3.
+    /// (Optional) Address line 3.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -4943,59 +6581,59 @@ pub struct Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub administrative_area: Option<String>,
-    /// Address country code ISO 3166-1 alpha-2 country code.
+    /// (Required) Address country code ISO 3166-1 alpha-2 country code.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub country: Option<String>,
-    /// Phone number country code as defined by the International Telecommunication Union.
+    /// (Required) Phone number country code as defined by the International Telecommunication Union.
     #[serde(
         rename = "countryCallingCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub country_calling_code: Option<String>,
-    /// Date and time the address was created. UTC time in Unix epoch format.
+    /// (Optional) Date and time the address was created. UTC time in Unix epoch format.
     #[serde(
         rename = "createTime",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub create_time: Option<String>,
-    /// Name of the business; Name of the community; c/o Name etc. Notes - Shipping Address - The final recipient's name will be captured in deliveryContacts field. Billing Address - The Card Holder or Consumer Name will be recorded as part of Card or Order Information.
+    /// (Optional) Name of the business; Name of the community; c/o Name etc. Notes - Shipping Address - The final recipient's name will be captured in deliveryContacts field. Billing Address - The Card Holder or Consumer Name will be recorded as part of Card or Order Information.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub district: Option<String>,
-    /// Consumer-provided email address.
+    /// (Optional) Consumer-provided email address.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub email: Option<String>,
-    /// First name of the recipient.
+    /// (Optional) First name of the recipient.
     #[serde(
         rename = "firstName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub first_name: Option<String>,
-    /// Consumer-provided delivery instructions.
+    /// (Optional) Consumer-provided delivery instructions.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub instructions: Option<String>,
-    /// Last name of the recipient.
+    /// (Optional) Last name of the recipient.
     #[serde(
         rename = "lastName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub last_name: Option<String>,
-    /// Date and time the address was last used. UTC time in Unix epoch format.
+    /// (Optional) Date and time the address was last used. UTC time in Unix epoch format.
     #[serde(
         rename = "lastUsedTime",
         skip_serializing_if = "Option::is_none",
@@ -5008,28 +6646,28 @@ pub struct Iccv1instructionsinstructionIdcredentialsOrderInformationShipTo {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub locality: Option<String>,
-    /// Middle name of the recipient.
+    /// (Optional) Middle name of the recipient.
     #[serde(
         rename = "middleName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub middle_name: Option<String>,
-    /// Indicates that the phone number provided is not capable of receiving text messages.
+    /// (Optional) Indicates that the phone number provided is not capable of receiving text messages.
     #[serde(
         rename = "numberIsVoiceOnly",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::bool"
     )]
     pub number_is_voice_only: Option<bool>,
-    /// Phone number without country code.
+    /// (Required) Phone number without country code.
     #[serde(
         rename = "phoneNumber",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub phone_number: Option<String>,
-    /// Address zip/postal code Conditionality - When used with the DPA Registration operation in th Management Service APIs at least one of the following is required. - both city and state - zip Required if this is a shipping address in a valid format for the country and has a postal code or zip code
+    /// (Conditional) Address zip/postal code Conditionality - When used with the DPA Registration operation in th Management Service APIs at least one of the following is required. - both city and state - zip Required if this is a shipping address in a valid format for the country and has a postal code or zip code
     #[serde(
         rename = "postalCode",
         skip_serializing_if = "Option::is_none",
@@ -5225,14 +6863,14 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsOrderInformationSh
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsPaymentOptions {
-    /// Requested "Time to Live" (expiry period) of the Dynamic Data, specified in minutes.
+    /// (Optional) Requested "Time to Live" (expiry period) of the Dynamic Data, specified in minutes. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "dpaDynamicDataTtlMinutes",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub dpa_dynamic_data_ttl_minutes: Option<String>,
-    /// Type of Dynamic Data required in the payload Possible values: - \`TAVV\` - \`DAVV\` - \`NONE\`
+    /// (Optional) Type of Dynamic Data required in the payload Possible values: - \`TAVV\` - \`DAVV\` - \`NONE\`
     #[serde(
         rename = "dynamicDataType",
         skip_serializing_if = "Option::is_none",
@@ -5257,6 +6895,7 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsPaymentOptions {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1instructionsinstructionIdcredentialsTransactionData {
+    /// (Optional) Ignored for purchase intents created with Credentials for instruction.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attachments: Option<Vec<Iccv1instructionsinstructionIdcredentialsAttachments>>,
     /// Client reference information.
@@ -5266,7 +6905,7 @@ pub struct Iccv1instructionsinstructionIdcredentialsTransactionData {
     )]
     pub client_reference_information:
         Option<Iccv1instructionsinstructionIdcredentialsClientReferenceInformation>,
-    /// Mandate Reference Data.
+    /// (Conditional) Mandate Reference Data. Required with exactly one entry for purchase intents created with Credentials for instruction; optional for other purchase intents.
     #[serde(
         rename = "mandateReferenceData",
         skip_serializing_if = "Option::is_none"
@@ -5279,27 +6918,27 @@ pub struct Iccv1instructionsinstructionIdcredentialsTransactionData {
         skip_serializing_if = "Option::is_none"
     )]
     pub merchant_information: Option<Iccv1instructionsinstructionIdcredentialsMerchantInformation>,
-    /// (Conditional) Digital Payment Application generated order/invoice number corresponding to a Consumer purchase.
+    /// (Conditional) Digital Payment Application generated order/invoice number corresponding to a Consumer purchase. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "merchantOrderId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_order_id: Option<String>,
-    /// Order information.
+    /// (Required) Order information for this transaction.
     #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
     pub order_information: Option<Iccv1instructionsinstructionIdcredentialsOrderInformation>,
     /// Payment Options data.
     #[serde(rename = "paymentOptions", skip_serializing_if = "Option::is_none")]
     pub payment_options: Option<Iccv1instructionsinstructionIdcredentialsPaymentOptions>,
-    /// (Conditional) Name of the payment service provider.
+    /// (Conditional) Name of the payment service provider. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "paymentServiceProviderName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub payment_service_provider_name: Option<String>,
-    /// (Conditional) URL of the payment service provider.
+    /// (Conditional) URL of the payment service provider. Ignored for purchase intents created with Credentials for instruction.
     #[serde(
         rename = "paymentServiceProviderUrl",
         skip_serializing_if = "Option::is_none",
@@ -5377,6 +7016,21 @@ impl v::Validate for Iccv1instructionsinstructionIdcredentialsTransactionData {
             Some(255),
             Some(&crate::generated::patterns::P2),
         );
+    }
+}
+/// Item details.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1instructionsinstructionIdcredentialsTransactionDataOrderInformationLineItems {
+    /// (Optional)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub items: Option<IccRetrievePaymentCredentialsLineItem>,
+}
+impl v::Validate
+    for Iccv1instructionsinstructionIdcredentialsTransactionDataOrderInformationLineItems
+{
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "items", &self.items, false);
     }
 }
 /// REST/GraphQL API integration configuration for programmatic agent interactions.
@@ -6332,7 +7986,7 @@ impl v::Validate for Iccv1productsfeedProducts {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensAssuranceData {
-    /// Additional data related to assurance.
+    /// (Optional) Additional data related to assurance.
     #[serde(
         rename = "additionalData",
         skip_serializing_if = "Option::is_none",
@@ -6351,38 +8005,38 @@ pub struct Iccv1tokensAssuranceData {
         skip_serializing_if = "Option::is_none"
     )]
     pub authentication_context: Option<Iccv1tokensAuthenticationContext>,
-    /// Optional. Entity performing the verification. Possible value: - \`10\` - VISA (Default)
+    /// (Optional) Entity performing the verification. Possible value: - \`10\` - VISA (Default)
     #[serde(
         rename = "verificationEntity",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub verification_entity: Option<String>,
-    /// Optional. Event where the verification occurred. Possible values: - \`01\` - Payment transaction - \`02\` - Add card/Card enrollment - \`03\` - Profile access - \`04\` - Account verification
+    /// (Optional) Event where the verification occurred. Possible values: - \`01\` - Payment transaction - \`02\` - Add card/Card enrollment - \`03\` - Profile access - \`04\` - Account verification
     #[serde(rename = "verificationEvents", skip_serializing_if = "Option::is_none")]
     pub verification_events: Option<Vec<String>>,
-    /// Required. Method of the verification. Possible values: - \`02\` - App-based authentication - \`04\` - One-time passcode - \`21\` - Visa Token Service step-up: Device binding - \`22\` - Visa Token Service step-up: Cardholder verification - \`23\` - FIDO2
+    /// (Required) Method of the verification. Possible values: - \`02\` - App-based authentication - \`04\` - One-time passcode - \`21\` - Visa Token Service step-up: Device binding - \`22\` - Visa Token Service step-up: Cardholder verification - \`23\` - FIDO2
     #[serde(
         rename = "verificationMethod",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub verification_method: Option<String>,
-    /// Required. Result of the verification. Possible values: - \`01\` - Verified - \`02\` - Not Verified - \`03\` - Not performed - \`04\` - Not required - \`21\` - Not allowed
+    /// (Required) Result of the verification. Possible values: - \`01\` - Verified - \`02\` - Not Verified - \`03\` - Not performed - \`04\` - Not required - \`21\` - Not allowed
     #[serde(
         rename = "verificationResults",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub verification_results: Option<String>,
-    /// Required. Date and time the verification occurred. UTC time in Unix epoch format.
+    /// (Required) Date and time the verification occurred. UTC time in Unix epoch format.
     #[serde(
         rename = "verificationTimestamp",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub verification_timestamp: Option<String>,
-    /// Optional. Type of the verification data. Possible values: - \`CARDHOLDER\` (Default) - \`DEVICE\`
+    /// (Optional) Type of the verification data. Possible values: - \`CARDHOLDER\` (Default) - \`DEVICE\`
     #[serde(
         rename = "verificationType",
         skip_serializing_if = "Option::is_none",
@@ -6417,19 +8071,19 @@ impl v::Validate for Iccv1tokensAssuranceData {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensAuthenticatedIdentities {
-    /// Data related to the authenticated identity.
+    /// (Optional) Data related to the authenticated identity.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub data: Option<String>,
-    /// This is a distinctive and non-transparent identifier provided by VISA for correlation purposes in the previous, related API. Field Mapping when authenticationMethodType is 'FIDO2': - On Success: FidoResponse.identifier - On Error: AuthContext.identifier
+    /// (Required) This is a distinctive and non-transparent identifier provided by VISA for correlation purposes in the previous, related API. Field Mapping when authenticationMethodType is 'FIDO2': - On Success: FidoResponse.identifier - On Error: AuthContext.identifier
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub id: Option<String>,
-    /// Provider of the authenticated identity.
+    /// (Optional) Provider of the authenticated identity.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6454,7 +8108,7 @@ impl v::Validate for Iccv1tokensAuthenticatedIdentities {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensAuthenticationContext {
-    /// Authentication Context action.
+    /// (Optional) Authentication Context action.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6464,58 +8118,58 @@ pub struct Iccv1tokensAuthenticationContext {
 impl v::Validate for Iccv1tokensAuthenticationContext {
     fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
 }
-/// Consumer billing information.  Required during card enrollment to identify the cardholder.
+/// Consumer billing information.  Required during card enrollment to identify the cardholder. Only accepted on Enroll a card; the purchase-intent operations do not accept billTo.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensBillTo {
-    /// Consumer-provided country code. ISO 3166-1 alpha-2 country code.
+    /// (Required) Consumer-provided country code. ISO 3166-1 alpha-2 country code.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub country: Option<String>,
-    /// Phone number country code as defined by the International Telecommunication Union.
+    /// (Required) Phone number country code as defined by the International Telecommunication Union.
     #[serde(
         rename = "countryCallingCode",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub country_calling_code: Option<String>,
-    /// Consumer-provided email address.
+    /// (Optional) Consumer-provided email address.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub email: Option<String>,
-    /// Consumer-provided first name.
+    /// (Optional) Consumer-provided first name.
     #[serde(
         rename = "firstName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub first_name: Option<String>,
-    /// Consumer-provided full name.
+    /// (Optional) Consumer-provided full name.
     #[serde(
         rename = "fullName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub full_name: Option<String>,
-    /// Consumer-provided last name.
+    /// (Optional) Consumer-provided last name.
     #[serde(
         rename = "lastName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub last_name: Option<String>,
-    /// Indicates that the phone number provided is not capable of receiving text messages.
+    /// (Optional) Indicates that the phone number provided is not capable of receiving text messages.
     #[serde(
         rename = "numberIsVoiceOnly",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::bool"
     )]
     pub number_is_voice_only: Option<bool>,
-    /// Phone number without country code.
+    /// (Required) Phone number without country code.
     #[serde(
         rename = "phoneNumber",
         skip_serializing_if = "Option::is_none",
@@ -6607,13 +8261,14 @@ pub struct Iccv1tokensBuyerInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub language: Option<String>,
-    /// Reference identifier of the Consumer.
+    /// (Optional) Reference identifier of the Consumer.
     #[serde(
         rename = "merchantCustomerId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub merchant_customer_id: Option<String>,
+    /// (Optional)
     #[serde(
         rename = "personalIdentification",
         skip_serializing_if = "Option::is_none"
@@ -6637,20 +8292,20 @@ impl v::Validate for Iccv1tokensBuyerInformation {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensBuyerInformationPersonalIdentification {
-    /// The value of the identification type
+    /// (Optional) The value of the identification type
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub id: Option<String>,
-    /// The government agency that issued the driver's license or passport.
+    /// (Optional) The government agency that issued the driver's license or passport.
     #[serde(
         rename = "issuedBy",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub issued_by: Option<String>,
-    /// The type of the identification
+    /// (Optional) The type of the identification
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6663,33 +8318,33 @@ impl v::Validate for Iccv1tokensBuyerInformationPersonalIdentification {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensConsentData {
-    /// Date and time when the consent was accepted by the consumer. UTC time in Unix epoch format.
+    /// (Required) Date and time when the consent was accepted by the consumer. UTC time in Unix epoch format.
     #[serde(
         rename = "acceptedTime",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub accepted_time: Option<String>,
-    /// Date and time until which the consent remains effective. UTC time in Unix epoch format.
+    /// (Required) Date and time until which the consent remains effective. UTC time in Unix epoch format.
     #[serde(
         rename = "effectiveUntil",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub effective_until: Option<String>,
-    /// Unique identifier for the consent.
+    /// (Required) Unique identifier for the consent.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub id: Option<String>,
-    /// Source of the consent.
+    /// (Required) Source of the consent.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub source: Option<String>,
-    /// Type of the consent. Possible value: - \`PERSONALIZATION\`
+    /// (Required) Type of the consent. Possible value: - \`PERSONALIZATION\`
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6723,32 +8378,32 @@ impl v::Validate for Iccv1tokensConsentData {
         v::present(path, out, "type", &self.r#type);
     }
 }
-/// Consumer Identity data. Identifies the consumer using an email address or phone number.
+/// Consumer Identity data. Identifies the consumer by email address, phone number, or user name when enrolling a card (Enroll a card, inline enrollment in Autofill transaction, or Credentials for instruction). Not accepted on Initiate, Update, or Cancel a purchase intent.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensConsumerIdentity {
-    /// Identity provider of the Consumer Identity. Possible values: - \`VISA\` - \`PARTNER\` (Default)
+    /// (Optional) Identity provider of the Consumer Identity. Possible values: - \`VISA\` - \`PARTNER\` (Default)
     #[serde(
         rename = "identityProvider",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub identity_provider: Option<String>,
-    /// Domain Name/URL(iss) of the Identity provider of the Consumer Identity.
+    /// (Optional) Domain Name/URL(iss) of the Identity provider of the Consumer Identity.
     #[serde(
         rename = "identityProviderUrl",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub identity_provider_url: Option<String>,
-    /// Type of Consumer Identity transmitted or collected. Possible values: - \`EMAIL\_ADDRESS\` - \`MOBILE\_PHONE\_NUMBER\`
+    /// (Required) Type of Consumer Identity transmitted or collected. Possible values: - \`EMAIL\_ADDRESS\` - \`MOBILE\_PHONE\_NUMBER\` - \`USER\_NAME\`
     #[serde(
         rename = "identityType",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub identity_type: Option<String>,
-    /// Consumer Identity value that corresponds to the Consumer Identity Type.
+    /// (Required) Consumer Identity value that corresponds to the Consumer Identity Type.
     #[serde(
         rename = "identityValue",
         skip_serializing_if = "Option::is_none",
@@ -6785,21 +8440,21 @@ impl v::Validate for Iccv1tokensConsumerIdentity {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensDeviceInformation {
-    /// Name of the connecting client application.
+    /// (Required) Name of the calling client or integration application — not necessarily the merchant name.
     #[serde(
         rename = "applicationName",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub application_name: Option<String>,
-    /// Unique identifier of the consumer's device.
+    /// (Optional) Unique identifier of the consumer's device.
     #[serde(
         rename = "clientDeviceId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub client_device_id: Option<String>,
-    /// ISO 3166-1 alpha-2 country code. The country where the Consumer is accessing the service from.
+    /// (Optional) ISO 3166-1 alpha-2 country code. The country where the Consumer is accessing the service from.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6808,21 +8463,21 @@ pub struct Iccv1tokensDeviceInformation {
     /// Device data.
     #[serde(rename = "deviceData", skip_serializing_if = "Option::is_none")]
     pub device_data: Option<Iccv1tokensDeviceInformationDeviceData>,
-    /// Device Fingerprinting Session identifier.
+    /// (Required) Device Fingerprinting Session identifier.
     #[serde(
         rename = "fingerprintSessionId",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub fingerprint_session_id: Option<String>,
-    /// IP address of the consumer's device.
+    /// (Required) IP address of the consumer's device. Both IPv4 (for example, 192.168.0.100) and IPv6 (for example, 2001:db8::1) addresses are supported.
     #[serde(
         rename = "ipAddress",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub ip_address: Option<String>,
-    /// Base64 Encoded userAgent string of the connecting client application, with no padding. User agent string of the connecting client application. Conditionality: - Required for browsers - Optional for non-browsers
+    /// (Conditional) Base64 Encoded userAgent string of the connecting client application, with no padding. User agent string of the connecting client application. Maximum length: 2048 characters. Conditionality: - Required for browsers - Optional for non-browsers
     #[serde(
         rename = "userAgent",
         skip_serializing_if = "Option::is_none",
@@ -6899,25 +8554,25 @@ impl v::Validate for Iccv1tokensDeviceInformation {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensDeviceInformationDeviceData {
-    /// Brand name of the device.
+    /// (Required) Brand name of the device.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub brand: Option<String>,
-    /// Manufacturer of the device.
+    /// (Optional) Manufacturer of the device.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub manufacturer: Option<String>,
-    /// Specific model of the device.
+    /// (Optional) Specific model of the device.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub model: Option<String>,
-    /// Type of device being used. Example values are: - Mobile Phone - Tablet - Tablet - Laptop - Personal Assistant - Connected Auto - Home Appliance - Wearable - Stationary Computer - E-Reader - Handheld Gaming Devices - Other
+    /// (Required) Type of device being used. This is a free-text field; the following are example values, not an exhaustive enumeration. Channel labels such as PC, H5, or APP are not device types and should not be sent here. Describe the physical device instead (for example, Stationary Computer, Laptop, or Mobile Phone). Example values are: - Mobile Phone - Tablet - Laptop - Personal Assistant - Connected Auto - Home Appliance - Wearable - Stationary Computer - E-Reader - Handheld Gaming Devices -…
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -6968,18 +8623,192 @@ impl v::Validate for Iccv1tokensDeviceInformationDeviceData {
         );
     }
 }
-/// Enrollment Reference Data. Links the enrollment to an existing token reference.
+/// Device and Application instance data. Identifies the device and application from which the consumer is making the payment request.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1tokensEnrollDeviceInformation {
+    /// (Required) Name of the calling client or integration application — not necessarily the merchant name.
+    #[serde(
+        rename = "applicationName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub application_name: Option<String>,
+    /// (Optional) Unique identifier of the consumer's device.
+    #[serde(
+        rename = "clientDeviceId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub client_device_id: Option<String>,
+    /// (Optional) ISO 3166-1 alpha-2 country code. The country where the Consumer is accessing the service from.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub country: Option<String>,
+    /// Device data.
+    #[serde(rename = "deviceData", skip_serializing_if = "Option::is_none")]
+    pub device_data: Option<Iccv1tokensDeviceInformationDeviceData>,
+    /// (Optional) Device Fingerprinting Session identifier.
+    #[serde(
+        rename = "fingerprintSessionId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub fingerprint_session_id: Option<String>,
+    /// (Required) IP address of the consumer's device. Both IPv4 (for example, 192.168.0.100) and IPv6 (for example, 2001:db8::1) addresses are supported.
+    #[serde(
+        rename = "ipAddress",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub ip_address: Option<String>,
+    /// (Conditional) Base64 Encoded userAgent string of the connecting client application, with no padding. User agent string of the connecting client application. Maximum length: 2048 characters. Conditionality: - Required for browsers - Optional for non-browsers
+    #[serde(
+        rename = "userAgent",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub user_agent: Option<String>,
+}
+impl v::Validate for Iccv1tokensEnrollDeviceInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "applicationName",
+            &self.application_name,
+            true,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "clientDeviceId",
+            &self.client_device_id,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "country",
+            &self.country,
+            false,
+            Some(2),
+            Some(2),
+            Some(&crate::generated::patterns::P1),
+        );
+        v::nested(path, out, "deviceData", &self.device_data, true);
+        v::string(
+            path,
+            out,
+            "fingerprintSessionId",
+            &self.fingerprint_session_id,
+            false,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P0),
+        );
+        v::string(
+            path,
+            out,
+            "ipAddress",
+            &self.ip_address,
+            true,
+            Some(0),
+            Some(255),
+            Some(&crate::generated::patterns::P25),
+        );
+        v::string(
+            path,
+            out,
+            "userAgent",
+            &self.user_agent,
+            false,
+            Some(0),
+            Some(2048),
+            Some(&crate::generated::patterns::P0),
+        );
+    }
+}
+/// Payment Information data for card enrollment. In addition to the standard payment reference options (customer, paymentInstrument, instrumentIdentifier, tokenizedCard), this endpoint accepts a transientToken to enroll a card using a short-lived token issued by the payment network (TR-TSP). At least one of customer, paymentInstrument, instrumentIdentifier, tokenizedCard, or transientToken must be provided. If you are not PCI compliant, you must enroll the card with transientToken.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1tokensEnrollPaymentInformation {
+    /// (Conditional) Customer data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer: Option<Iccv1tokensPaymentInformationCustomer>,
+    /// (Conditional) Instrument Identifier data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+    #[serde(
+        rename = "instrumentIdentifier",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub instrument_identifier: Option<Iccv1tokensPaymentInformationInstrumentIdentifier>,
+    /// (Conditional) Payment Instrument data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+    #[serde(rename = "paymentInstrument", skip_serializing_if = "Option::is_none")]
+    pub payment_instrument: Option<Iccv1tokensPaymentInformationPaymentInstrument>,
+    /// (Conditional) Tokenized Card data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+    #[serde(rename = "tokenizedCard", skip_serializing_if = "Option::is_none")]
+    pub tokenized_card: Option<Iccv1tokensPaymentInformationTokenizedCard>,
+    /// (Conditional) Transient token data. A short-lived token issued by the payment network (TR-TSP) to be exchanged for a tokenizedCardId. Required if you are not PCI compliant; otherwise provide either transientToken or one of the standard payment references.
+    #[serde(rename = "transientToken", skip_serializing_if = "Option::is_none")]
+    pub transient_token: Option<Iccv1tokensEnrollPaymentInformationTransientToken>,
+}
+impl v::Validate for Iccv1tokensEnrollPaymentInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "customer", &self.customer, false);
+        v::nested(
+            path,
+            out,
+            "instrumentIdentifier",
+            &self.instrument_identifier,
+            false,
+        );
+        v::nested(
+            path,
+            out,
+            "paymentInstrument",
+            &self.payment_instrument,
+            false,
+        );
+        v::nested(path, out, "tokenizedCard", &self.tokenized_card, false);
+        v::nested(path, out, "transientToken", &self.transient_token, false);
+    }
+}
+/// (Conditional) Transient token data. A short-lived token issued by the payment network (TR-TSP) to be exchanged for a tokenizedCardId. Required if you are not PCI compliant; otherwise provide either transientToken or one of the standard payment references.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1tokensEnrollPaymentInformationTransientToken {
+    /// (Required) Short-lived transient token value provided by the payment network (TR-TSP).
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub id: Option<String>,
+}
+impl v::Validate for Iccv1tokensEnrollPaymentInformationTransientToken {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(path, out, "id", &self.id, true, Some(1), None, None);
+    }
+}
+/// (Required) Enrollment Reference Data. Links the enrollment to an existing token reference.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensEnrollmentReferenceData {
-    /// Provider of Enrollment Reference Data.
+    /// (Optional) Provider of Enrollment Reference Data.
     #[serde(
         rename = "enrollmentReferenceProvider",
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
     pub enrollment_reference_provider: Option<String>,
-    /// Type of Enrollment Reference Data.
+    /// (Required) Type of Enrollment Reference Data.
     #[serde(
         rename = "enrollmentReferenceType",
         skip_serializing_if = "Option::is_none",
@@ -6997,22 +8826,25 @@ impl v::Validate for Iccv1tokensEnrollmentReferenceData {
         );
     }
 }
-/// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, or instrumentIdentifier must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
+/// Payment Information data. References the tokenized payment card to use for this transaction. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided. The instrumentIdentifier is the most commonly used reference. If you have a TMS instrument identifier, provide it in instrumentIdentifier.id.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensPaymentInformation {
-    /// Customer data.
+    /// (Conditional) Customer data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer: Option<Iccv1tokensPaymentInformationCustomer>,
-    /// Instrument Identifier data.
+    /// (Conditional) Instrument Identifier data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
     #[serde(
         rename = "instrumentIdentifier",
         skip_serializing_if = "Option::is_none"
     )]
     pub instrument_identifier: Option<Iccv1tokensPaymentInformationInstrumentIdentifier>,
-    /// Payment Instrument data.
+    /// (Conditional) Payment Instrument data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
     #[serde(rename = "paymentInstrument", skip_serializing_if = "Option::is_none")]
     pub payment_instrument: Option<Iccv1tokensPaymentInformationPaymentInstrument>,
+    /// (Conditional) Tokenized Card data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+    #[serde(rename = "tokenizedCard", skip_serializing_if = "Option::is_none")]
+    pub tokenized_card: Option<Iccv1tokensPaymentInformationTokenizedCard>,
 }
 impl v::Validate for Iccv1tokensPaymentInformation {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
@@ -7022,7 +8854,7 @@ impl v::Validate for Iccv1tokensPaymentInformation {
             out,
             "instrumentIdentifier",
             &self.instrument_identifier,
-            true,
+            false,
         );
         v::nested(
             path,
@@ -7031,13 +8863,14 @@ impl v::Validate for Iccv1tokensPaymentInformation {
             &self.payment_instrument,
             false,
         );
+        v::nested(path, out, "tokenizedCard", &self.tokenized_card, false);
     }
 }
-/// Customer data.
+/// (Conditional) Customer data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensPaymentInformationCustomer {
-    /// Unique identifier for the Customer token used in the transaction.
+    /// (Optional) Unique identifier for the Customer token used in the transaction.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -7049,11 +8882,11 @@ impl v::Validate for Iccv1tokensPaymentInformationCustomer {
         v::string(path, out, "id", &self.id, false, None, Some(32), None);
     }
 }
-/// Instrument Identifier data.
+/// (Conditional) Instrument Identifier data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensPaymentInformationInstrumentIdentifier {
-    /// Unique identifier for the Instrument Identifier token used in the transaction.
+    /// (Required) Unique identifier for the Instrument Identifier token used in the transaction.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -7065,11 +8898,11 @@ impl v::Validate for Iccv1tokensPaymentInformationInstrumentIdentifier {
         v::string(path, out, "id", &self.id, true, Some(12), Some(32), None);
     }
 }
-/// Payment Instrument data.
+/// (Conditional) Payment Instrument data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Iccv1tokensPaymentInformationPaymentInstrument {
-    /// Unique identifier for the Payment Instrument token used in the transaction.
+    /// (Optional) Unique identifier for the Payment Instrument token used in the transaction.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
@@ -7079,6 +8912,22 @@ pub struct Iccv1tokensPaymentInformationPaymentInstrument {
 impl v::Validate for Iccv1tokensPaymentInformationPaymentInstrument {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
         v::string(path, out, "id", &self.id, false, None, Some(32), None);
+    }
+}
+/// (Conditional) Tokenized Card data. At least one of customer, paymentInstrument, instrumentIdentifier, or tokenizedCard must be provided.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct Iccv1tokensPaymentInformationTokenizedCard {
+    /// (Required) Unique identifier for the Tokenized Card used in the transaction. For example, the tokenizedCardId returned by the Enroll a card operation when the enrollment request used paymentInformation.transientToken.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub id: Option<String>,
+}
+impl v::Validate for Iccv1tokensPaymentInformationTokenizedCard {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::present(path, out, "id", &self.id);
     }
 }
 /// Response for GET /icc/v1/agents/{agentId}/keys - agent info at top level with keys array

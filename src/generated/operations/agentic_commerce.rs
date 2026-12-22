@@ -193,6 +193,43 @@ impl Operation for AddMerchantKey {
         json_decode(body)
     }
 }
+/// Autofill transaction
+///
+/// `POST /icc/v1/autofill` (autofillTransaction)
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct AutofillTransaction {
+    /// The request body.
+    pub body: crate::models::AutofillCredentialsRequest,
+}
+impl AutofillTransaction {
+    /// Creates a `AutofillTransaction` with its required parameters.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(body: crate::models::AutofillCredentialsRequest) -> Self {
+        AutofillTransaction { body }
+    }
+}
+static META_AUTOFILL_TRANSACTION: OperationMeta =
+    OperationMeta::new("autofillTransaction", Method::POST, "/icc/v1/autofill")
+        .mle(MlePolicy::Mandatory, MlePolicy::Mandatory);
+impl Operation for AutofillTransaction {
+    type Output = crate::models::AutofillCredentialsResponse200;
+    fn meta(&self) -> &'static OperationMeta {
+        &META_AUTOFILL_TRANSACTION
+    }
+    fn path(&self) -> Cow<'_, str> {
+        Cow::Borrowed("/icc/v1/autofill")
+    }
+    fn body(&self) -> Result<Option<Bytes>> {
+        json_body(&self.body)
+    }
+    fn validate(&self) -> ::std::result::Result<(), crate::validate::ValidationError> {
+        crate::validate::Validate::validate(&self.body)
+    }
+    fn decode(&self, _status: StatusCode, body: &Bytes) -> Result<Self::Output> {
+        json_decode(body)
+    }
+}
 /// Cancel Checkout ACP
 ///
 /// `POST /icc/v1/checkout_sessions/{session_id}/cancel` (cancelCheckout)
@@ -638,6 +675,46 @@ impl Operation for CreateCheckoutSession {
             insert_header(&mut h, "api-version", &v.to_string())?;
         }
         Ok(h)
+    }
+    fn body(&self) -> Result<Option<Bytes>> {
+        json_body(&self.body)
+    }
+    fn validate(&self) -> ::std::result::Result<(), crate::validate::ValidationError> {
+        crate::validate::Validate::validate(&self.body)
+    }
+    fn decode(&self, _status: StatusCode, body: &Bytes) -> Result<Self::Output> {
+        json_decode(body)
+    }
+}
+/// Credentials for instruction
+///
+/// `POST /icc/v1/credentials-for-instruction` (credentialsForInstruction)
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct CredentialsForInstruction {
+    /// The request body.
+    pub body: crate::models::AgenticCredentialsForInstructionRequest,
+}
+impl CredentialsForInstruction {
+    /// Creates a `CredentialsForInstruction` with its required parameters.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(body: crate::models::AgenticCredentialsForInstructionRequest) -> Self {
+        CredentialsForInstruction { body }
+    }
+}
+static META_CREDENTIALS_FOR_INSTRUCTION: OperationMeta = OperationMeta::new(
+    "credentialsForInstruction",
+    Method::POST,
+    "/icc/v1/credentials-for-instruction",
+)
+.mle(MlePolicy::Mandatory, MlePolicy::Mandatory);
+impl Operation for CredentialsForInstruction {
+    type Output = crate::models::CredentialsForInstructionResponse200;
+    fn meta(&self) -> &'static OperationMeta {
+        &META_CREDENTIALS_FOR_INSTRUCTION
+    }
+    fn path(&self) -> Cow<'_, str> {
+        Cow::Borrowed("/icc/v1/credentials-for-instruction")
     }
     fn body(&self) -> Result<Option<Bytes>> {
         json_body(&self.body)
