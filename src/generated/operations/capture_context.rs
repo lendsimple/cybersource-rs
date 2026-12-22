@@ -34,7 +34,8 @@ static META_GENERATE_CAPTURE_CONTEXT: OperationMeta = OperationMeta::new(
     "generateCaptureContext",
     Method::POST,
     "/microform/v2/sessions",
-);
+)
+.mle(MlePolicy::Optional, MlePolicy::Optional);
 impl Operation for GenerateCaptureContext {
     type Output = String;
     fn meta(&self) -> &'static OperationMeta {
@@ -73,7 +74,8 @@ static META_GENERATE_FLEX_API_CAPTURE_CONTEXT: OperationMeta = OperationMeta::ne
     "generateFlexAPICaptureContext",
     Method::POST,
     "/flex/v2/sessions",
-);
+)
+.mle(MlePolicy::Optional, MlePolicy::Optional);
 impl Operation for GenerateFlexApiCaptureContext {
     type Output = String;
     fn meta(&self) -> &'static OperationMeta {
@@ -112,7 +114,8 @@ static META_GENERATE_UNIFIED_CHECKOUT_CAPTURE_CONTEXT: OperationMeta = Operation
     "generateUnifiedCheckoutCaptureContext",
     Method::POST,
     "/up/v1/capture-contexts",
-);
+)
+.mle(MlePolicy::Optional, MlePolicy::Optional);
 impl Operation for GenerateUnifiedCheckoutCaptureContext {
     type Output = String;
     fn meta(&self) -> &'static OperationMeta {
@@ -154,7 +157,8 @@ static META_GENERATE_UNIFIED_CHECKOUT_V1_CAPTURE_CONTEXT: OperationMeta = Operat
     "generateUnifiedCheckoutV1CaptureContext",
     Method::POST,
     "/uc/v1/sessions",
-);
+)
+.mle(MlePolicy::Optional, MlePolicy::Optional);
 impl Operation for GenerateUnifiedCheckoutV1CaptureContext {
     type Output = String;
     fn meta(&self) -> &'static OperationMeta {
@@ -239,7 +243,8 @@ static META_GET_TRANSACTION_FOR_TRANSIENT_TOKEN: OperationMeta = OperationMeta::
     "getTransactionForTransientToken",
     Method::GET,
     "/up/v1/payment-details/{transientToken}",
-);
+)
+.mle(MlePolicy::Never, MlePolicy::Optional);
 impl Operation for GetTransactionForTransientToken {
     type Output = ();
     fn meta(&self) -> &'static OperationMeta {
@@ -275,7 +280,8 @@ static META_GET_TRANSACTION_FOR_TRANSIENT_TOKEN_JTI: OperationMeta = OperationMe
     "getTransactionForTransientTokenJTI",
     Method::GET,
     "/flex/v2/payment-details/{jti}",
-);
+)
+.mle(MlePolicy::Never, MlePolicy::Optional);
 impl Operation for GetTransactionForTransientTokenJti {
     type Output = ();
     fn meta(&self) -> &'static OperationMeta {

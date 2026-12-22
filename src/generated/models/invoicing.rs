@@ -118,6 +118,66 @@ impl v::Validate for CreatePaymentLinkRequest {
         );
     }
 }
+/// Object containing custom redirect URLs for different payment outcomes. Each property allows specifying a URL to which the customer will be redirected after a payment event.
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct InvoiceSettingsInformationCustomRedirectUrls {
+    /// URL to redirect the customer after a successful payment. If not provided, the default page and message will be shown.
+    #[serde(
+        rename = "paymentAccepted",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_accepted: Option<String>,
+    /// URL to redirect the customer after a payment is pending. If not provided, the default page and message will be shown.
+    #[serde(
+        rename = "paymentPending",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_pending: Option<String>,
+    /// URL to redirect the customer after a payment is rejected. If not provided, the default page and message will be shown.
+    #[serde(
+        rename = "paymentRejected",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_rejected: Option<String>,
+}
+impl v::Validate for InvoiceSettingsInformationCustomRedirectUrls {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "paymentAccepted",
+            &self.payment_accepted,
+            false,
+            None,
+            Some(500),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "paymentPending",
+            &self.payment_pending,
+            false,
+            None,
+            Some(500),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "paymentRejected",
+            &self.payment_rejected,
+            false,
+            None,
+            Some(500),
+            None,
+        );
+    }
+}
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct InvoiceSettingsRequest {
@@ -177,9 +237,7 @@ pub struct InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformation {
         Option<Vec<InvoicingV2InvoicesPost201ResponseInvoiceInformationCustomLabels>>,
     /// Object containing custom redirect URLs for different payment outcomes. Each property allows specifying a URL to which the customer will be redirected after a payment event.
     #[serde(rename = "customRedirectUrls", skip_serializing_if = "Option::is_none")]
-    pub custom_redirect_urls: Option<
-        InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformationCustomRedirectUrls,
-    >,
+    pub custom_redirect_urls: Option<InvoiceSettingsInformationCustomRedirectUrls>,
     /// Currency used for the order. Use the three-character \[ISO Standard Currency Codes.\](http://apps.cybersource.com/library/documentation/sbc/quickref/currencies.pdf)
     #[serde(
         rename = "defaultCurrencyCode",
@@ -273,68 +331,6 @@ pub struct InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub vat_registration_number: Option<String>,
-}
-/// Object containing custom redirect URLs for different payment outcomes. Each property allows specifying a URL to which the customer will be redirected after a payment event.
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformationCustomRedirectUrls {
-    /// URL to redirect the customer after a successful payment. If not provided, the default page and message will be shown.
-    #[serde(
-        rename = "paymentAccepted",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub payment_accepted: Option<String>,
-    /// URL to redirect the customer after a payment is pending. If not provided, the default page and message will be shown.
-    #[serde(
-        rename = "paymentPending",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub payment_pending: Option<String>,
-    /// URL to redirect the customer after a payment is rejected. If not provided, the default page and message will be shown.
-    #[serde(
-        rename = "paymentRejected",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub payment_rejected: Option<String>,
-}
-impl v::Validate
-    for InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformationCustomRedirectUrls
-{
-    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
-        v::string(
-            path,
-            out,
-            "paymentAccepted",
-            &self.payment_accepted,
-            false,
-            None,
-            Some(500),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "paymentPending",
-            &self.payment_pending,
-            false,
-            None,
-            Some(500),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "paymentRejected",
-            &self.payment_rejected,
-            false,
-            None,
-            Some(500),
-            None,
-        );
-    }
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -1242,9 +1238,7 @@ pub struct Invoicingv2invoiceSettingsInvoiceSettingsInformation {
         Option<Vec<InvoicingV2InvoicesPost201ResponseInvoiceInformationCustomLabels>>,
     /// Object containing custom redirect URLs for different payment outcomes. Each property allows specifying a URL to which the customer will be redirected after a payment event.
     #[serde(rename = "customRedirectUrls", skip_serializing_if = "Option::is_none")]
-    pub custom_redirect_urls: Option<
-        InvoicingV2InvoiceSettingsGet200ResponseInvoiceSettingsInformationCustomRedirectUrls,
-    >,
+    pub custom_redirect_urls: Option<InvoiceSettingsInformationCustomRedirectUrls>,
     /// Currency used for the order. Use the three-character \[ISO Standard Currency Codes.\](http://apps.cybersource.com/library/documentation/sbc/quickref/currencies.pdf)
     #[serde(
         rename = "defaultCurrencyCode",

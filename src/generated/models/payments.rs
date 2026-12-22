@@ -2517,7 +2517,7 @@ pub struct PtsV2CapturesRefundsPost201Response {
         rename = "processingInformation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub processing_information: Option<PtsV2PaymentsCapturesPost201ResponseProcessingInformation>,
+    pub processing_information: Option<PtsV2PaymentsRefundPost201ResponseProcessingInformation>,
     #[serde(
         rename = "processorInformation",
         skip_serializing_if = "Option::is_none"
@@ -6714,7 +6714,7 @@ pub struct PtsV2PaymentsRefundPost201Response {
         rename = "processingInformation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub processing_information: Option<PtsV2PaymentsCapturesPost201ResponseProcessingInformation>,
+    pub processing_information: Option<PtsV2PaymentsRefundPost201ResponseProcessingInformation>,
     #[serde(
         rename = "processorInformation",
         skip_serializing_if = "Option::is_none"
@@ -6856,6 +6856,24 @@ pub struct PtsV2PaymentsRefundPost201ResponseOrderInformationAmountDetails {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub settlement_currency: Option<String>,
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct PtsV2PaymentsRefundPost201ResponseProcessingInformation {
+    /// The possible values for the reply field are: - \`true\` : the airline data was included in the request to the processor. - \`false\` : the airline data was not included in the request to the processor.
+    #[serde(
+        rename = "enhancedDataEnabled",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub enhanced_data_enabled: Option<bool>,
+    /// Indicates whether the refund was processed through the fast refund flow or the standard settlement flow.
+    #[serde(
+        rename = "fastRefund",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub fast_refund: Option<bool>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -9612,6 +9630,13 @@ pub struct Ptsv2creditsProcessingInformationRefundOptions {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub reconciliation_id_alternate: Option<String>,
+    /// Indicates whether to skip fast refund processing for this credit request.
+    #[serde(
+        rename = "skipFastRefund",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub skip_fast_refund: Option<bool>,
 }
 impl v::Validate for Ptsv2creditsProcessingInformationRefundOptions {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
@@ -13449,6 +13474,13 @@ pub struct Ptsv2paymentsBuyerInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub company_tax_id: Option<String>,
+    /// Your identifier for the customer, used to identify the customer account associated with the transaction.
+    #[serde(
+        rename = "customerAccountId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub customer_account_id: Option<String>,
     /// Recipient's date of birth. \*\*Format\*\*: \`YYYYMMDD\`.
     #[serde(
         rename = "dateOfBirth",
@@ -13528,6 +13560,16 @@ impl v::Validate for Ptsv2paymentsBuyerInformation {
             false,
             None,
             Some(9),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "customerAccountId",
+            &self.customer_account_id,
+            false,
+            None,
+            Some(200),
             None,
         );
         v::string(
@@ -27339,6 +27381,13 @@ impl v::Validate for Ptsv2paymentsidcapturesAggregatorInformationSubMerchant {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct Ptsv2paymentsidcapturesBuyerInformation {
+    /// Your identifier for the customer, used to identify the customer account associated with the transaction.
+    #[serde(
+        rename = "customerAccountId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub customer_account_id: Option<String>,
     /// Recipient's date of birth. \*\*Format\*\*: \`YYYYMMDD\`.
     #[serde(
         rename = "dateOfBirth",
@@ -27381,6 +27430,16 @@ pub struct Ptsv2paymentsidcapturesBuyerInformation {
 }
 impl v::Validate for Ptsv2paymentsidcapturesBuyerInformation {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::string(
+            path,
+            out,
+            "customerAccountId",
+            &self.customer_account_id,
+            false,
+            None,
+            Some(200),
+            None,
+        );
         v::string(
             path,
             out,
@@ -28880,7 +28939,7 @@ impl v::Validate for Ptsv2paymentsidcapturesOrderInformationShippingDetails {
             false,
             None,
             None,
-            Some(&crate::generated::patterns::P43),
+            Some(&crate::generated::patterns::P44),
         );
         v::string(
             path,
@@ -30878,6 +30937,13 @@ pub struct Ptsv2paymentsidrefundsProcessingInformationRefundOptions {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub reconciliation_id_alternate: Option<String>,
+    /// Indicates whether to skip fast refund processing for this refund request.
+    #[serde(
+        rename = "skipFastRefund",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::bool"
+    )]
+    pub skip_fast_refund: Option<bool>,
 }
 impl v::Validate for Ptsv2paymentsidrefundsProcessingInformationRefundOptions {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {

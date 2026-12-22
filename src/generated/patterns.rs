@@ -247,13 +247,13 @@ fn p24(s: &str) -> bool {
     MATCH.is_match(s) && !REJECT.iter().any(|r| r.is_match(s))
 }
 pub(crate) static P25: Pattern = Pattern {
-    text: "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:[^0-9]*(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))*$",
+    text: "^(?:(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)|(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?:(?::[0-9a-fA-F]{1,4}){1,7}|:))$",
     matches: p25,
 };
 fn p25(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
-                "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:[^0-9]*(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))*$",
+                "^(?:(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)|(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?:(?::[0-9a-fA-F]{1,4}){1,7}|:))$",
             )
             .unwrap()
     });
@@ -416,285 +416,301 @@ fn p42(s: &str) -> bool {
     MATCH.is_match(s)
 }
 pub(crate) static P43: Pattern = Pattern {
-    text: "^[0-9]{8}$",
+    text: "^[0-9]{6}$",
     matches: p43,
 };
 fn p43(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9]{8}$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9]{6}$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P44: Pattern = Pattern {
-    text: "^[0-9a-zA-Z ]*$",
+    text: "^[0-9]{8}$",
     matches: p44,
 };
 fn p44(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z ]*$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9]{8}$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P45: Pattern = Pattern {
-    text: "^[0-9a-zA-Z _\\-\\#\\u00A1-\\uFFFF]+$",
+    text: "^[0-9a-zA-Z ]*$",
     matches: p45,
 };
 fn p45(s: &str) -> bool {
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z ]*$").unwrap());
+    MATCH.is_match(s)
+}
+pub(crate) static P46: Pattern = Pattern {
+    text: "^[0-9a-zA-Z _\\-\\#\\u00A1-\\uFFFF]+$",
+    matches: p46,
+};
+fn p46(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
         LazyLock::new(|| Regex::new("^[0-9a-zA-Z _\\-\\#\\u00A1-\\uFFFF]+$").unwrap());
     MATCH.is_match(s)
 }
-pub(crate) static P46: Pattern = Pattern {
+pub(crate) static P47: Pattern = Pattern {
     text: "^[0-9a-zA-Z _\\-\\+\\.\\*\\\"/'&\\,\\(\\)!$;:?@\\#¡-\u{ffff}]+$",
-    matches: p46,
+    matches: p47,
 };
-fn p46(s: &str) -> bool {
+fn p47(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new("^[0-9a-zA-Z _\\-\\+\\.\\*\\\"/'&\\,\\(\\)!$;:?@\\#¡-\u{ffff}]+$").unwrap()
     });
     MATCH.is_match(s)
 }
-pub(crate) static P47: Pattern = Pattern {
+pub(crate) static P48: Pattern = Pattern {
     text: "^[0-9a-zA-Z _\\-\\+\\.\\*\\\"/'&|\\[\\]\\,\\(\\)!$;:?@\\#¡-\u{ffff}]*$",
-    matches: p47,
+    matches: p48,
 };
-fn p47(s: &str) -> bool {
+fn p48(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new("^[0-9a-zA-Z _\\-\\+\\.\\*\\\"/'&|\\[\\]\\,\\(\\)!$;:?@\\#¡-\u{ffff}]*$")
             .unwrap()
     });
     MATCH.is_match(s)
 }
-pub(crate) static P48: Pattern = Pattern {
-    text: "^[0-9a-zA-Z _\\-\\u00A1-\\uFFFF]+$",
-    matches: p48,
-};
-fn p48(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^[0-9a-zA-Z _\\-\\u00A1-\\uFFFF]+$").unwrap());
-    MATCH.is_match(s)
-}
 pub(crate) static P49: Pattern = Pattern {
-    text: "^[0-9a-zA-Z _\\-¡-\u{ffff}]+$",
+    text: "^[0-9a-zA-Z _\\-\\u00A1-\\uFFFF]+$",
     matches: p49,
 };
 fn p49(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^[0-9a-zA-Z _\\-¡-\u{ffff}]+$").unwrap());
+        LazyLock::new(|| Regex::new("^[0-9a-zA-Z _\\-\\u00A1-\\uFFFF]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P50: Pattern = Pattern {
-    text: "^[0-9a-zA-Z\\+\\-]+$",
+    text: "^[0-9a-zA-Z _\\-¡-\u{ffff}]+$",
     matches: p50,
 };
 fn p50(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z\\+\\-]+$").unwrap());
+    static MATCH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new("^[0-9a-zA-Z _\\-¡-\u{ffff}]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P51: Pattern = Pattern {
-    text: "^[0-9a-zA-Z\\\\+\\\\-]+$",
+    text: "^[0-9a-zA-Z\\+\\-]+$",
     matches: p51,
 };
 fn p51(s: &str) -> bool {
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z\\+\\-]+$").unwrap());
+    MATCH.is_match(s)
+}
+pub(crate) static P52: Pattern = Pattern {
+    text: "^[0-9a-zA-Z\\\\+\\\\-]+$",
+    matches: p52,
+};
+fn p52(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
         LazyLock::new(|| Regex::new("^[0-9a-zA-Z\\\\+\\\\-]+$").unwrap());
     MATCH.is_match(s)
 }
-pub(crate) static P52: Pattern = Pattern {
-    text: "^[0-9a-zA-Z\\_\\s]+$",
-    matches: p52,
-};
-fn p52(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z\\_\\s]+$").unwrap());
-    MATCH.is_match(s)
-}
 pub(crate) static P53: Pattern = Pattern {
-    text: "^[0-9a-zA-Z]+$",
+    text: "^[0-9a-zA-Z\\_\\s]+$",
     matches: p53,
 };
 fn p53(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z]+$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z\\_\\s]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P54: Pattern = Pattern {
-    text: "^[0-9a-zA-Z_]+$",
+    text: "^[0-9a-zA-Z]+$",
     matches: p54,
 };
 fn p54(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z_]+$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P55: Pattern = Pattern {
-    text: "^[0-9a-zA-Z¡-\u{ffff} ]*$",
+    text: "^[0-9a-zA-Z_]+$",
     matches: p55,
 };
 fn p55(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^[0-9a-zA-Z¡-\u{ffff} ]*$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[0-9a-zA-Z_]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P56: Pattern = Pattern {
-    text: "^[A-Za-z0-9!@#$%^&*(),.?\":{}|<>]+$",
+    text: "^[0-9a-zA-Z¡-\u{ffff} ]*$",
     matches: p56,
 };
 fn p56(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^[A-Za-z0-9!@#$%^&*(),.?\":{}|<>]+$").unwrap());
+        LazyLock::new(|| Regex::new("^[0-9a-zA-Z¡-\u{ffff} ]*$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P57: Pattern = Pattern {
-    text: "^[A-Za-z0-9]+$",
+    text: "^[A-Za-z0-9!@#$%^&*(),.?\":{}|<>]+$",
     matches: p57,
 };
 fn p57(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z0-9]+$").unwrap());
+    static MATCH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new("^[A-Za-z0-9!@#$%^&*(),.?\":{}|<>]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P58: Pattern = Pattern {
-    text: "^[A-Za-z0-9_\\-]+$",
+    text: "^[A-Za-z0-9]+$",
     matches: p58,
 };
 fn p58(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z0-9_\\-]+$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z0-9]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P59: Pattern = Pattern {
-    text: "^[A-Za-z]+$",
+    text: "^[A-Za-z0-9_\\-]+$",
     matches: p59,
 };
 fn p59(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z]+$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z0-9_\\-]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P60: Pattern = Pattern {
-    text: "^[a-zA-Z0-9-]{1,30}$",
+    text: "^[A-Za-z]+$",
     matches: p60,
 };
 fn p60(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9-]{1,30}$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P61: Pattern = Pattern {
-    text: "^[a-zA-Z0-9]*$",
+    text: "^[a-zA-Z0-9-]{1,30}$",
     matches: p61,
 };
 fn p61(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]*$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9-]{1,30}$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P62: Pattern = Pattern {
-    text: "^[a-zA-Z0-9]{6,20}$",
+    text: "^[a-zA-Z0-9]*$",
     matches: p62,
 };
 fn p62(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]{6,20}$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]*$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P63: Pattern = Pattern {
-    text: "^[a-zA-Z0-9]{6,35}$",
+    text: "^[a-zA-Z0-9]{6,20}$",
     matches: p63,
 };
 fn p63(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]{6,35}$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]{6,20}$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P64: Pattern = Pattern {
-    text: "^[a-zA-Z0-9_.]*$",
+    text: "^[a-zA-Z0-9]{6,35}$",
     matches: p64,
 };
 fn p64(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9_.]*$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9]{6,35}$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P65: Pattern = Pattern {
-    text: "^[a-zA-Z0-9_]+$",
+    text: "^[a-zA-Z0-9_.]*$",
     matches: p65,
 };
 fn p65(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9_]+$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9_.]*$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P66: Pattern = Pattern {
-    text: "^[a-zA-Z]*$",
+    text: "^[a-zA-Z0-9_]+$",
     matches: p66,
 };
 fn p66(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z]*$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z0-9_]+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P67: Pattern = Pattern {
-    text: "^[À-ÖØ-öø-ǿa-zA-Z0-9().\\-_#,;/@$:!% ]{1,}$",
+    text: "^[a-zA-Z]*$",
     matches: p67,
 };
 fn p67(s: &str) -> bool {
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[a-zA-Z]*$").unwrap());
+    MATCH.is_match(s)
+}
+pub(crate) static P68: Pattern = Pattern {
+    text: "^[À-ÖØ-öø-ǿa-zA-Z0-9().\\-_#,;/@$:!% ]{1,}$",
+    matches: p68,
+};
+fn p68(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
         LazyLock::new(|| Regex::new("^[À-ÖØ-öø-ǿa-zA-Z0-9().\\-_#,;/@$:!% ]{1,}$").unwrap());
     MATCH.is_match(s)
 }
-pub(crate) static P68: Pattern = Pattern {
+pub(crate) static P69: Pattern = Pattern {
     text: "^[À-ÖØ-öø-ǿÀ-ÖØ-öø-ǿa-zA-Z0-9().\\-_#,;/\\\\@$:&amp;!?%«»€₣«»€₣ ]{1,}$",
-    matches: p68,
+    matches: p69,
 };
-fn p68(s: &str) -> bool {
+fn p69(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new("^[À-ÖØ-öø-ǿÀ-ÖØ-öø-ǿa-zA-Z0-9().\\-_#,;/\\\\@$:&!?%«»€₣«»€₣ ]{1,}$").unwrap()
     });
     MATCH.is_match(s)
 }
-pub(crate) static P69: Pattern = Pattern {
-    text: "^\\d+$",
-    matches: p69,
-};
-fn p69(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d+$").unwrap());
-    MATCH.is_match(s)
-}
 pub(crate) static P70: Pattern = Pattern {
-    text: "^\\d{1,6}(\\.\\d{1,2})?$",
+    text: "^\\d+$",
     matches: p70,
 };
 fn p70(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^\\d{1,6}(\\.\\d{1,2})?$").unwrap());
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d+$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P71: Pattern = Pattern {
-    text: "^\\d{1,8}(\\.\\d{1,2})?$",
+    text: "^\\d{1,6}(\\.\\d{1,2})?$",
     matches: p71,
 };
 fn p71(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new("^\\d{1,8}(\\.\\d{1,2})?$").unwrap());
+        LazyLock::new(|| Regex::new("^\\d{1,6}(\\.\\d{1,2})?$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P72: Pattern = Pattern {
-    text: "^\\d{3,4}$",
+    text: "^\\d{1,8}(\\.\\d{1,2})?$",
     matches: p72,
 };
 fn p72(s: &str) -> bool {
-    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d{3,4}$").unwrap());
+    static MATCH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new("^\\d{1,8}(\\.\\d{1,2})?$").unwrap());
     MATCH.is_match(s)
 }
 pub(crate) static P73: Pattern = Pattern {
-    text: "^\\d{3}-\\d{2}-\\d{4}$|^\\d{9,9}$",
+    text: "^\\d{11}$",
     matches: p73,
 };
 fn p73(s: &str) -> bool {
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d{11}$").unwrap());
+    MATCH.is_match(s)
+}
+pub(crate) static P74: Pattern = Pattern {
+    text: "^\\d{3,4}$",
+    matches: p74,
+};
+fn p74(s: &str) -> bool {
+    static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d{3,4}$").unwrap());
+    MATCH.is_match(s)
+}
+pub(crate) static P75: Pattern = Pattern {
+    text: "^\\d{3}-\\d{2}-\\d{4}$|^\\d{9,9}$",
+    matches: p75,
+};
+fn p75(s: &str) -> bool {
     static MATCH: LazyLock<Regex> =
         LazyLock::new(|| Regex::new("^\\d{3}-\\d{2}-\\d{4}$|^\\d{9,9}$").unwrap());
     MATCH.is_match(s)
 }
-pub(crate) static P74: Pattern = Pattern {
+pub(crate) static P76: Pattern = Pattern {
     text: "^\\d{4}\\-(0[1-9]|1[012])\\-(0[1-9]|[12][0-9]|3[01])$",
-    matches: p74,
+    matches: p76,
 };
-fn p74(s: &str) -> bool {
+fn p76(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new("^\\d{4}\\-(0[1-9]|1[012])\\-(0[1-9]|[12][0-9]|3[01])$").unwrap()
     });
     MATCH.is_match(s)
 }
-pub(crate) static P75: Pattern = Pattern {
+pub(crate) static P77: Pattern = Pattern {
     text: "^\\d{5,17}$",
-    matches: p75,
+    matches: p77,
 };
-fn p75(s: &str) -> bool {
+fn p77(s: &str) -> bool {
     static MATCH: LazyLock<Regex> = LazyLock::new(|| Regex::new("^\\d{5,17}$").unwrap());
     MATCH.is_match(s)
 }
@@ -704,7 +720,7 @@ pub(crate) static ALL: &[&Pattern] = &[
     &P17, &P18, &P19, &P20, &P21, &P22, &P23, &P24, &P25, &P26, &P27, &P28, &P29, &P30, &P31, &P32,
     &P33, &P34, &P35, &P36, &P37, &P38, &P39, &P40, &P41, &P42, &P43, &P44, &P45, &P46, &P47, &P48,
     &P49, &P50, &P51, &P52, &P53, &P54, &P55, &P56, &P57, &P58, &P59, &P60, &P61, &P62, &P63, &P64,
-    &P65, &P66, &P67, &P68, &P69, &P70, &P71, &P72, &P73, &P74, &P75,
+    &P65, &P66, &P67, &P68, &P69, &P70, &P71, &P72, &P73, &P74, &P75, &P76, &P77,
 ];
 #[cfg(test)]
 mod tests {

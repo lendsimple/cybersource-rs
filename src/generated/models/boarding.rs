@@ -485,7 +485,7 @@ impl v::Validate for BoardingBusinessInformation {
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::nested(
             path,
@@ -513,7 +513,7 @@ impl v::Validate for BoardingBusinessInformation {
             false,
             None,
             Some(4),
-            Some(&crate::generated::patterns::P72),
+            Some(&crate::generated::patterns::P74),
         );
         v::string(
             path,
@@ -523,7 +523,7 @@ impl v::Validate for BoardingBusinessInformation {
             true,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -533,7 +533,7 @@ impl v::Validate for BoardingBusinessInformation {
             false,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
         v::string(
             path,
@@ -543,7 +543,7 @@ impl v::Validate for BoardingBusinessInformation {
             false,
             None,
             None,
-            Some(&crate::generated::patterns::P74),
+            Some(&crate::generated::patterns::P76),
         );
         v::string(
             path,
@@ -623,7 +623,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             true,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -633,7 +633,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -643,7 +643,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P55),
+            Some(&crate::generated::patterns::P56),
         );
         v::string(
             path,
@@ -653,7 +653,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -663,7 +663,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             true,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P49),
+            Some(&crate::generated::patterns::P50),
         );
         v::string(
             path,
@@ -673,7 +673,7 @@ impl v::Validate for BoardingBusinessInformationAddress {
             false,
             Some(1),
             Some(20),
-            Some(&crate::generated::patterns::P44),
+            Some(&crate::generated::patterns::P45),
         );
     }
 }
@@ -730,7 +730,7 @@ impl v::Validate for BoardingBusinessInformationBusinessContact {
             true,
             None,
             Some(50),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -740,7 +740,7 @@ impl v::Validate for BoardingBusinessInformationBusinessContact {
             true,
             None,
             Some(50),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -750,7 +750,7 @@ impl v::Validate for BoardingBusinessInformationBusinessContact {
             false,
             None,
             Some(50),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -760,7 +760,7 @@ impl v::Validate for BoardingBusinessInformationBusinessContact {
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
     }
 }
@@ -793,7 +793,7 @@ impl v::Validate for BoardingBusinessInformationLocalizedNames {
             false,
             None,
             None,
-            Some(&crate::generated::patterns::P47),
+            Some(&crate::generated::patterns::P48),
         );
         v::string(
             path,
@@ -803,7 +803,7 @@ impl v::Validate for BoardingBusinessInformationLocalizedNames {
             false,
             None,
             None,
-            Some(&crate::generated::patterns::P47),
+            Some(&crate::generated::patterns::P48),
         );
         v::string(
             path,
@@ -813,7 +813,7 @@ impl v::Validate for BoardingBusinessInformationLocalizedNames {
             false,
             None,
             None,
-            Some(&crate::generated::patterns::P47),
+            Some(&crate::generated::patterns::P48),
         );
     }
 }
@@ -860,7 +860,7 @@ impl v::Validate for BoardingPayoutsConfigurationsAcquirer {
             false,
             Some(6),
             Some(11),
-            Some(&crate::generated::patterns::P69),
+            Some(&crate::generated::patterns::P70),
         );
     }
 }
@@ -956,7 +956,7 @@ impl v::Validate for BoardingPayoutsConfigurationsCommonAggregator {
             false,
             Some(1),
             Some(11),
-            Some(&crate::generated::patterns::P65),
+            Some(&crate::generated::patterns::P66),
         );
         v::string(
             path,
@@ -966,7 +966,7 @@ impl v::Validate for BoardingPayoutsConfigurationsCommonAggregator {
             false,
             Some(1),
             Some(25),
-            Some(&crate::generated::patterns::P56),
+            Some(&crate::generated::patterns::P57),
         );
         v::string(
             path,
@@ -976,7 +976,7 @@ impl v::Validate for BoardingPayoutsConfigurationsCommonAggregator {
             false,
             Some(1),
             Some(15),
-            Some(&crate::generated::patterns::P65),
+            Some(&crate::generated::patterns::P66),
         );
     }
 }
@@ -1000,7 +1000,7 @@ impl v::Validate for BoardingPayoutsConfigurationsMerchantDescriptor {
             false,
             Some(22),
             Some(22),
-            Some(&crate::generated::patterns::P57),
+            Some(&crate::generated::patterns::P58),
         );
     }
 }
@@ -1175,7 +1175,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(1),
             Some(1),
-            Some(&crate::generated::patterns::P59),
+            Some(&crate::generated::patterns::P60),
         );
         v::strings(
             path,
@@ -1206,7 +1206,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(3),
             Some(3),
-            Some(&crate::generated::patterns::P57),
+            Some(&crate::generated::patterns::P58),
         );
         v::string(
             path,
@@ -1216,7 +1216,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P57),
+            Some(&crate::generated::patterns::P58),
         );
         v::nested(
             path,
@@ -1233,7 +1233,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(1),
             Some(15),
-            Some(&crate::generated::patterns::P56),
+            Some(&crate::generated::patterns::P57),
         );
         v::string(
             path,
@@ -1243,7 +1243,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(10),
             Some(10),
-            Some(&crate::generated::patterns::P69),
+            Some(&crate::generated::patterns::P70),
         );
         v::string(
             path,
@@ -1253,7 +1253,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(9),
             Some(9),
-            Some(&crate::generated::patterns::P56),
+            Some(&crate::generated::patterns::P57),
         );
         v::string(
             path,
@@ -1263,7 +1263,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(1),
             Some(12),
-            Some(&crate::generated::patterns::P56),
+            Some(&crate::generated::patterns::P57),
         );
         v::string(
             path,
@@ -1283,7 +1283,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(32),
             Some(32),
-            Some(&crate::generated::patterns::P58),
+            Some(&crate::generated::patterns::P59),
         );
         v::strings(
             path,
@@ -1314,7 +1314,7 @@ impl v::Validate for BoardingPayoutsConfigurationsProcessors {
             false,
             Some(1),
             Some(8),
-            Some(&crate::generated::patterns::P56),
+            Some(&crate::generated::patterns::P57),
         );
     }
 }
@@ -1811,7 +1811,7 @@ impl v::Validate for Boardingv1registrationsIntegrationInformationTenantConfigur
             true,
             Some(8),
             Some(8),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
         v::nested(
             path,
@@ -1887,7 +1887,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformation {
             (None, None),
             Some(6),
             Some(30),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
         v::string(
             path,
@@ -1897,7 +1897,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformation {
             false,
             Some(6),
             Some(30),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
         v::list(path, out, "owners", &self.owners, false, (None, None));
         v::string(
@@ -1908,7 +1908,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformation {
             false,
             Some(6),
             Some(30),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
     }
 }
@@ -2088,7 +2088,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationKycDepositBan
             true,
             None,
             Some(40),
-            Some(&crate::generated::patterns::P68),
+            Some(&crate::generated::patterns::P69),
         );
         v::string(
             path,
@@ -2098,7 +2098,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationKycDepositBan
             true,
             None,
             Some(17),
-            Some(&crate::generated::patterns::P75),
+            Some(&crate::generated::patterns::P77),
         );
         v::string(
             path,
@@ -2212,7 +2212,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationOwners {
             true,
             None,
             None,
-            Some(&crate::generated::patterns::P74),
+            Some(&crate::generated::patterns::P76),
         );
         v::string(
             path,
@@ -2249,7 +2249,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationOwners {
             true,
             None,
             Some(100),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -2280,7 +2280,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationOwners {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -2300,7 +2300,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationOwners {
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
         v::string(
             path,
@@ -2310,7 +2310,7 @@ impl v::Validate for Boardingv1registrationsOrganizationInformationOwners {
             false,
             None,
             Some(12),
-            Some(&crate::generated::patterns::P73),
+            Some(&crate::generated::patterns::P75),
         );
     }
 }
@@ -3235,7 +3235,7 @@ impl v::Validate for CardProcessingConfigCommonProcessors {
             false,
             Some(1),
             Some(55),
-            Some(&crate::generated::patterns::P52),
+            Some(&crate::generated::patterns::P53),
         );
         v::string(
             path,
@@ -3245,7 +3245,7 @@ impl v::Validate for CardProcessingConfigCommonProcessors {
             false,
             Some(1),
             Some(12),
-            Some(&crate::generated::patterns::P53),
+            Some(&crate::generated::patterns::P54),
         );
         v::string(
             path,
@@ -3255,7 +3255,7 @@ impl v::Validate for CardProcessingConfigCommonProcessors {
             false,
             Some(1),
             Some(3),
-            Some(&crate::generated::patterns::P53),
+            Some(&crate::generated::patterns::P54),
         );
     }
 }
@@ -3751,8 +3751,7 @@ pub struct CommerceSolutionsProductsTokenManagementConfigurationInformationConfi
     )]
     pub parent_profile_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vault:
-        Option<CommerceSolutionsProductsTokenManagementConfigurationInformationConfigurationsVault>,
+    pub vault: Option<TokenManagementConfigurationInformationConfigurationsVault>,
 }
 impl v::Validate
     for CommerceSolutionsProductsTokenManagementConfigurationInformationConfigurations
@@ -3770,48 +3769,40 @@ impl v::Validate
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
-pub struct CommerceSolutionsProductsTokenManagementConfigurationInformationConfigurationsVault {
-    /// Default token type to be used. Possible Values: - 'CUSTOMER' - 'PAYMENT\_INSTRUMENT' - 'INSTRUMENT\_IDENTIFIER'
-    #[serde(
-        rename = "defaultTokenType",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub default_token_type: Option<String>,
-    /// Location where the vault will be stored.
+pub struct ConfigurationsMerchantInformation {
+    /// Phone number of the primary contact for the merchant account.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::types::lenient::string"
     )]
-    pub location: Option<String>,
+    pub contact: Option<String>,
+    /// Name of the merchant account.
     #[serde(
-        rename = "networkTokenServices",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
     )]
-    pub network_token_services: Option<TmsNetworkTokenServices>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub nullify: Option<TmsNullify>,
+    pub name: Option<String>,
+    /// 2-character ISO code for the U.S. state in which the merchant is registered
     #[serde(
-        rename = "sensitivePrivileges",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
     )]
-    pub sensitive_privileges: Option<TmsSensitivePrivileges>,
-    #[serde(rename = "tokenFormats", skip_serializing_if = "Option::is_none")]
-    pub token_formats: Option<TmsTokenFormats>,
-    #[serde(rename = "tokenPermissions", skip_serializing_if = "Option::is_none")]
-    pub token_permissions: Option<TokenPermissions>,
+    pub state: Option<String>,
 }
-impl v::Validate
-    for CommerceSolutionsProductsTokenManagementConfigurationInformationConfigurationsVault
-{
+impl v::Validate for ConfigurationsMerchantInformation {
     fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
-        v::nested(
+        v::string(
             path,
             out,
-            "networkTokenServices",
-            &self.network_token_services,
+            "contact",
+            &self.contact,
             false,
+            None,
+            None,
+            Some(&crate::generated::patterns::P5),
         );
+        v::string(path, out, "name", &self.name, false, None, Some(25), None);
+        v::string(path, out, "state", &self.state, false, None, Some(2), None);
     }
 }
 #[doc(alias = "currencyConfiguration")]
@@ -5137,7 +5128,7 @@ impl v::Validate for PayerAuthConfigCardTypesVerifiedByVisaCurrencies {
             false,
             Some(6),
             Some(20),
-            Some(&crate::generated::patterns::P62),
+            Some(&crate::generated::patterns::P63),
         );
         v::string(
             path,
@@ -5147,7 +5138,7 @@ impl v::Validate for PayerAuthConfigCardTypesVerifiedByVisaCurrencies {
             false,
             Some(6),
             Some(35),
-            Some(&crate::generated::patterns::P63),
+            Some(&crate::generated::patterns::P64),
         );
     }
 }
@@ -6144,8 +6135,7 @@ pub struct PaymentsProductsServiceFeeConfigurationInformationConfigurations {
         rename = "merchantInformation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub merchant_information:
-        Option<PaymentsProductsServiceFeeConfigurationInformationConfigurationsMerchantInformation>,
+    pub merchant_information: Option<ConfigurationsMerchantInformation>,
     #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
     pub payment_information: Option<
         Vec<PaymentsProductsServiceFeeConfigurationInformationConfigurationsPaymentInformation>,
@@ -6195,46 +6185,6 @@ impl v::Validate for PaymentsProductsServiceFeeConfigurationInformationConfigura
             Some(8),
             Some(&crate::generated::patterns::P4),
         );
-    }
-}
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct PaymentsProductsServiceFeeConfigurationInformationConfigurationsMerchantInformation {
-    /// Phone number of the primary contact for the merchant account.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub contact: Option<String>,
-    /// Name of the merchant account.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub name: Option<String>,
-    /// 2-character ISO code for the U.S. state in which the merchant is registered
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub state: Option<String>,
-}
-impl v::Validate
-    for PaymentsProductsServiceFeeConfigurationInformationConfigurationsMerchantInformation
-{
-    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
-        v::string(
-            path,
-            out,
-            "contact",
-            &self.contact,
-            false,
-            None,
-            None,
-            Some(&crate::generated::patterns::P5),
-        );
-        v::string(path, out, "name", &self.name, false, None, Some(25), None);
-        v::string(path, out, "state", &self.state, false, None, Some(2), None);
     }
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
@@ -7063,7 +7013,7 @@ impl v::Validate for TmsBusinessInformation {
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -7073,7 +7023,7 @@ impl v::Validate for TmsBusinessInformation {
             false,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P46),
+            Some(&crate::generated::patterns::P47),
         );
         v::string(
             path,
@@ -7155,7 +7105,7 @@ impl v::Validate for TmsBusinessInformationAddress {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -7165,7 +7115,7 @@ impl v::Validate for TmsBusinessInformationAddress {
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P49),
+            Some(&crate::generated::patterns::P50),
         );
     }
 }
@@ -7489,6 +7439,50 @@ pub struct TmsTokenFormats {
 }
 impl v::Validate for TmsTokenFormats {
     fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct TokenManagementConfigurationInformationConfigurationsVault {
+    /// Default token type to be used. Possible Values: - 'CUSTOMER' - 'PAYMENT\_INSTRUMENT' - 'INSTRUMENT\_IDENTIFIER'
+    #[serde(
+        rename = "defaultTokenType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub default_token_type: Option<String>,
+    /// Location where the vault will be stored.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub location: Option<String>,
+    #[serde(
+        rename = "networkTokenServices",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub network_token_services: Option<TmsNetworkTokenServices>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nullify: Option<TmsNullify>,
+    #[serde(
+        rename = "sensitivePrivileges",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub sensitive_privileges: Option<TmsSensitivePrivileges>,
+    #[serde(rename = "tokenFormats", skip_serializing_if = "Option::is_none")]
+    pub token_formats: Option<TmsTokenFormats>,
+    #[serde(rename = "tokenPermissions", skip_serializing_if = "Option::is_none")]
+    pub token_permissions: Option<TokenPermissions>,
+}
+impl v::Validate for TokenManagementConfigurationInformationConfigurationsVault {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(
+            path,
+            out,
+            "networkTokenServices",
+            &self.network_token_services,
+            false,
+        );
+    }
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -8176,7 +8170,7 @@ impl v::Validate for UnderwritingConfigurationBillingInformationBankAccountInfor
             false,
             None,
             Some(17),
-            Some(&crate::generated::patterns::P50),
+            Some(&crate::generated::patterns::P51),
         );
         v::string(
             path,
@@ -8186,7 +8180,7 @@ impl v::Validate for UnderwritingConfigurationBillingInformationBankAccountInfor
             false,
             None,
             Some(15),
-            Some(&crate::generated::patterns::P50),
+            Some(&crate::generated::patterns::P51),
         );
         v::string(
             path,
@@ -8196,7 +8190,7 @@ impl v::Validate for UnderwritingConfigurationBillingInformationBankAccountInfor
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
     }
 }
@@ -8544,7 +8538,7 @@ impl v::Validate for UnderwritingConfigurationClientReferenceInformation {
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
         v::string(
             path,
@@ -8554,7 +8548,7 @@ impl v::Validate for UnderwritingConfigurationClientReferenceInformation {
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
     }
 }
@@ -8631,7 +8625,7 @@ impl v::Validate for UnderwritingConfigurationDepositInformation {
             false,
             None,
             Some(17),
-            Some(&crate::generated::patterns::P50),
+            Some(&crate::generated::patterns::P51),
         );
         v::string(
             path,
@@ -8641,7 +8635,7 @@ impl v::Validate for UnderwritingConfigurationDepositInformation {
             false,
             None,
             Some(15),
-            Some(&crate::generated::patterns::P50),
+            Some(&crate::generated::patterns::P51),
         );
         v::string(
             path,
@@ -8651,7 +8645,7 @@ impl v::Validate for UnderwritingConfigurationDepositInformation {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
     }
 }
@@ -8682,6 +8676,177 @@ pub struct UnderwritingConfigurationDeviceInformation {
 }
 impl v::Validate for UnderwritingConfigurationDeviceInformation {
     fn validate_into(&self, _path: &mut v::Path, _out: &mut Vec<v::Violation>) {}
+}
+#[doc(alias = "underwritingConfigurationDirectorInformation")]
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct UnderwritingConfigurationDirectorInformation {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address:
+        Option<UnderwritingConfigurationOrganizationInformationBusinessInformationAddress2>,
+    /// Director's date of birth. Format: YYYY-MM-DD Example 2016-08-11 equals August 11, 2016
+    #[serde(
+        rename = "birthDate",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub birth_date: Option<String>,
+    /// Email address for Director
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub email: Option<String>,
+    /// Director's first name
+    #[serde(
+        rename = "firstName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub first_name: Option<String>,
+    /// Country of the ID document. Two character country code, ISO 3166-1 alpha-2.
+    #[serde(
+        rename = "idCountry",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub id_country: Option<String>,
+    /// Director's last name
+    #[serde(
+        rename = "lastName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub last_name: Option<String>,
+    /// Director's middle name
+    #[serde(
+        rename = "middleName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub middle_name: Option<String>,
+    /// Identification value from ID document
+    #[serde(
+        rename = "nationalId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub national_id: Option<String>,
+    /// Country of origin for the owner. Two character country code, ISO 3166-1 alpha-2.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub nationality: Option<String>,
+    /// Passport Number
+    #[serde(
+        rename = "passportNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub passport_number: Option<String>,
+    /// Owner's phone number
+    #[serde(
+        rename = "phoneNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub phone_number: Option<String>,
+}
+impl v::Validate for UnderwritingConfigurationDirectorInformation {
+    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
+        v::nested(path, out, "address", &self.address, false);
+        v::string(
+            path,
+            out,
+            "email",
+            &self.email,
+            false,
+            None,
+            Some(100),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "firstName",
+            &self.first_name,
+            false,
+            None,
+            Some(50),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "idCountry",
+            &self.id_country,
+            false,
+            Some(2),
+            Some(2),
+            Some(&crate::generated::patterns::P67),
+        );
+        v::string(
+            path,
+            out,
+            "lastName",
+            &self.last_name,
+            false,
+            None,
+            Some(50),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "middleName",
+            &self.middle_name,
+            false,
+            None,
+            Some(50),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "nationalId",
+            &self.national_id,
+            false,
+            None,
+            Some(15),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "nationality",
+            &self.nationality,
+            false,
+            Some(2),
+            Some(2),
+            Some(&crate::generated::patterns::P67),
+        );
+        v::string(
+            path,
+            out,
+            "passportNumber",
+            &self.passport_number,
+            false,
+            None,
+            Some(12),
+            None,
+        );
+        v::string(
+            path,
+            out,
+            "phoneNumber",
+            &self.phone_number,
+            false,
+            None,
+            Some(20),
+            Some(&crate::generated::patterns::P52),
+        );
+    }
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -8796,7 +8961,7 @@ impl v::Validate for UnderwritingConfigurationMerchantApplicationProducts {
             true,
             None,
             None,
-            Some(&crate::generated::patterns::P60),
+            Some(&crate::generated::patterns::P61),
         );
     }
 }
@@ -8858,7 +9023,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformation {
             false,
             Some(6),
             Some(30),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
         v::string(
             path,
@@ -8868,7 +9033,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformation {
             false,
             Some(6),
             Some(30),
-            Some(&crate::generated::patterns::P54),
+            Some(&crate::generated::patterns::P55),
         );
     }
 }
@@ -8921,9 +9086,7 @@ pub struct UnderwritingConfigurationOrganizationInformationBusinessInformation {
         rename = "directorInformation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub director_information: Option<
-        Vec<UnderwritingConfigurationOrganizationInformationBusinessInformationDirectorInformation>,
-    >,
+    pub director_information: Option<Vec<UnderwritingConfigurationDirectorInformation>>,
     /// The DBA of the business.
     #[serde(
         rename = "doingBusinessAs",
@@ -9038,7 +9201,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P61),
+            Some(&crate::generated::patterns::P62),
         );
         v::present(path, out, "businessType", &self.business_type);
         v::string(
@@ -9049,7 +9212,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -9059,7 +9222,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::list(
             path,
@@ -9108,7 +9271,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             None,
             Some(4),
-            Some(&crate::generated::patterns::P72),
+            Some(&crate::generated::patterns::P74),
         );
         v::list(
             path,
@@ -9126,7 +9289,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
         v::string(
             path,
@@ -9157,7 +9320,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             None,
             Some(10),
-            Some(&crate::generated::patterns::P64),
+            Some(&crate::generated::patterns::P65),
         );
         v::nested(path, out, "tradingAddress", &self.trading_address, false);
         v::string(
@@ -9241,7 +9404,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9251,7 +9414,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9261,7 +9424,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9271,7 +9434,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9281,7 +9444,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -9291,7 +9454,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             true,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9364,7 +9527,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9374,7 +9537,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9384,7 +9547,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9394,7 +9557,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9404,7 +9567,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -9414,7 +9577,7 @@ impl v::Validate for UnderwritingConfigurationOrganizationInformationBusinessInf
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9509,179 +9672,7 @@ impl v::Validate
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
-        );
-    }
-}
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct UnderwritingConfigurationOrganizationInformationBusinessInformationDirectorInformation {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub address:
-        Option<UnderwritingConfigurationOrganizationInformationBusinessInformationAddress2>,
-    /// Director's date of birth. Format: YYYY-MM-DD Example 2016-08-11 equals August 11, 2016
-    #[serde(
-        rename = "birthDate",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub birth_date: Option<String>,
-    /// Email address for Director
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub email: Option<String>,
-    /// Director's first name
-    #[serde(
-        rename = "firstName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub first_name: Option<String>,
-    /// Country of the ID document. Two character country code, ISO 3166-1 alpha-2.
-    #[serde(
-        rename = "idCountry",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub id_country: Option<String>,
-    /// Director's last name
-    #[serde(
-        rename = "lastName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub last_name: Option<String>,
-    /// Director's middle name
-    #[serde(
-        rename = "middleName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub middle_name: Option<String>,
-    /// Identification value from ID document
-    #[serde(
-        rename = "nationalId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub national_id: Option<String>,
-    /// Country of origin for the owner. Two character country code, ISO 3166-1 alpha-2.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub nationality: Option<String>,
-    /// Passport Number
-    #[serde(
-        rename = "passportNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub passport_number: Option<String>,
-    /// Owner's phone number
-    #[serde(
-        rename = "phoneNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub phone_number: Option<String>,
-}
-impl v::Validate
-    for UnderwritingConfigurationOrganizationInformationBusinessInformationDirectorInformation
-{
-    fn validate_into(&self, path: &mut v::Path, out: &mut Vec<v::Violation>) {
-        v::nested(path, out, "address", &self.address, false);
-        v::string(
-            path,
-            out,
-            "email",
-            &self.email,
-            false,
-            None,
-            Some(100),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "firstName",
-            &self.first_name,
-            false,
-            None,
-            Some(50),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "idCountry",
-            &self.id_country,
-            false,
-            Some(2),
-            Some(2),
-            Some(&crate::generated::patterns::P66),
-        );
-        v::string(
-            path,
-            out,
-            "lastName",
-            &self.last_name,
-            false,
-            None,
-            Some(50),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "middleName",
-            &self.middle_name,
-            false,
-            None,
-            Some(50),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "nationalId",
-            &self.national_id,
-            false,
-            None,
-            Some(15),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "nationality",
-            &self.nationality,
-            false,
-            Some(2),
-            Some(2),
-            Some(&crate::generated::patterns::P66),
-        );
-        v::string(
-            path,
-            out,
-            "passportNumber",
-            &self.passport_number,
-            false,
-            None,
-            Some(12),
-            None,
-        );
-        v::string(
-            path,
-            out,
-            "phoneNumber",
-            &self.phone_number,
-            false,
-            None,
-            Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
     }
 }
@@ -9746,7 +9737,7 @@ impl v::Validate
             false,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9756,7 +9747,7 @@ impl v::Validate
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9766,7 +9757,7 @@ impl v::Validate
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9776,7 +9767,7 @@ impl v::Validate
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -9786,7 +9777,7 @@ impl v::Validate
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -9796,7 +9787,7 @@ impl v::Validate
             false,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,
@@ -9976,7 +9967,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::present(path, out, "isPrimary", &self.is_primary);
         v::string(
@@ -9987,7 +9978,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             false,
             None,
             Some(100),
-            Some(&crate::generated::patterns::P67),
+            Some(&crate::generated::patterns::P68),
         );
         v::string(
             path,
@@ -10027,7 +10018,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::number(
             path,
@@ -10046,7 +10037,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             false,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -10066,7 +10057,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             true,
             None,
             Some(20),
-            Some(&crate::generated::patterns::P51),
+            Some(&crate::generated::patterns::P52),
         );
         v::string(
             path,
@@ -10076,7 +10067,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformation {
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
     }
 }
@@ -10140,7 +10131,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformationAddress {
             true,
             Some(1),
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -10150,7 +10141,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformationAddress {
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -10170,7 +10161,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformationAddress {
             false,
             None,
             Some(60),
-            Some(&crate::generated::patterns::P45),
+            Some(&crate::generated::patterns::P46),
         );
         v::string(
             path,
@@ -10180,7 +10171,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformationAddress {
             true,
             Some(2),
             Some(2),
-            Some(&crate::generated::patterns::P66),
+            Some(&crate::generated::patterns::P67),
         );
         v::string(
             path,
@@ -10190,7 +10181,7 @@ impl v::Validate for UnderwritingConfigurationOwnerInformationAddress {
             true,
             Some(1),
             Some(50),
-            Some(&crate::generated::patterns::P48),
+            Some(&crate::generated::patterns::P49),
         );
         v::string(
             path,

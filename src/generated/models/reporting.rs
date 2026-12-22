@@ -264,6 +264,319 @@ impl v::Validate for CreateReportSubscriptionRequest {
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
+pub struct InterchangeClearingLevelDetails {
+    #[serde(
+        rename = "accountId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub account_id: Option<String>,
+    #[serde(
+        rename = "accountSuffix",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub account_suffix: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub amount: Option<String>,
+    #[serde(
+        rename = "applicationName",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub application_name: Option<String>,
+    #[serde(
+        rename = "authCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub auth_code: Option<String>,
+    #[serde(
+        rename = "batchTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub batch_time: Option<String>,
+    #[serde(
+        rename = "billbackAmount",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub billback_amount: Option<String>,
+    #[serde(
+        rename = "billbackReasonCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub billback_reason_code: Option<String>,
+    #[serde(
+        rename = "billbackReasonDescription",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub billback_reason_description: Option<String>,
+    #[serde(
+        rename = "cardIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub card_indicator: Option<String>,
+    #[serde(
+        rename = "clearedLevel",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub cleared_level: Option<String>,
+    #[serde(
+        rename = "clearingRateAmountOne",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub clearing_rate_amount_one: Option<String>,
+    #[serde(
+        rename = "clearingRateAmountThree",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub clearing_rate_amount_three: Option<String>,
+    #[serde(
+        rename = "clearingRateAmountTwo",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub clearing_rate_amount_two: Option<String>,
+    /// Valid ISO 4217 ALPHA-3 currency code
+    #[serde(
+        rename = "clearingRateCurrencyCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub clearing_rate_currency_code: Option<String>,
+    #[serde(
+        rename = "conversionRate",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub conversion_rate: Option<String>,
+    #[serde(
+        rename = "creditDeltaIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub credit_delta_indicator: Option<String>,
+    /// Valid ISO 4217 ALPHA-3 currency code
+    #[serde(
+        rename = "currencyCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub currency_code: Option<String>,
+    #[serde(
+        rename = "deltaCost",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub delta_cost: Option<String>,
+    #[serde(
+        rename = "discountAmount",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub discount_amount: Option<String>,
+    #[serde(
+        rename = "discountRate",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub discount_rate: Option<String>,
+    #[serde(
+        rename = "downgradeReasonCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub downgrade_reason_code: Option<String>,
+    #[serde(
+        rename = "feeCategory",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub fee_category: Option<String>,
+    #[serde(
+        rename = "interchangeAmount",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub interchange_amount: Option<String>,
+    #[serde(
+        rename = "merchantBatchNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_batch_number: Option<String>,
+    #[serde(
+        rename = "merchantPricedLevel",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_priced_level: Option<String>,
+    #[serde(
+        rename = "merchantReferenceNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_reference_number: Option<String>,
+    #[serde(
+        rename = "minimumUnit",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::i64"
+    )]
+    pub minimum_unit: Option<i64>,
+    /// Valid ISO 4217 ALPHA-3 currency code
+    #[serde(
+        rename = "minimumUnitCurrencyCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub minimum_unit_currency_code: Option<String>,
+    #[serde(
+        rename = "organizationId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub organization_id: Option<String>,
+    #[serde(
+        rename = "paymentSubType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_sub_type: Option<String>,
+    #[serde(
+        rename = "paymentSubTypeDescription",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub payment_sub_type_description: Option<String>,
+    #[serde(
+        rename = "perTransactionCharged",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub per_transaction_charged: Option<String>,
+    #[serde(
+        rename = "percentRateCharged",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub percent_rate_charged: Option<String>,
+    #[serde(
+        rename = "priceAmountOne",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub price_amount_one: Option<String>,
+    #[serde(
+        rename = "priceAmountTwo",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub price_amount_two: Option<String>,
+    #[serde(
+        rename = "priceType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub price_type: Option<String>,
+    #[serde(
+        rename = "processTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub process_time: Option<String>,
+    #[serde(
+        rename = "processedTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub processed_time: Option<String>,
+    #[serde(
+        rename = "processorBatchNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub processor_batch_number: Option<String>,
+    #[serde(
+        rename = "processorMerchantId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub processor_merchant_id: Option<String>,
+    #[serde(
+        rename = "reClass",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub re_class: Option<String>,
+    #[serde(
+        rename = "requestId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub request_id: Option<String>,
+    #[serde(
+        rename = "settlementAmount",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub settlement_amount: Option<String>,
+    /// Valid ISO 4217 ALPHA-3 currency code
+    #[serde(
+        rename = "settlementCurrencyCode",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub settlement_currency_code: Option<String>,
+    #[serde(
+        rename = "settlementProcessor",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub settlement_processor: Option<String>,
+    #[serde(
+        rename = "settlementTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub settlement_time: Option<String>,
+    #[serde(
+        rename = "surchargeAmount",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub surcharge_amount: Option<String>,
+    #[serde(
+        rename = "transactionReferenceNumber",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub transaction_reference_number: Option<String>,
+    #[serde(
+        rename = "transactionTime",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub transaction_time: Option<String>,
+    #[serde(
+        rename = "transactionType",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub transaction_type: Option<String>,
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
 pub struct PredefinedSubscriptionRequestBean {
     /// Valid Report Definition Name
     #[serde(
@@ -808,11 +1121,7 @@ pub struct ReportingV3InterchangeClearingLevelDetailsGet200Response {
         rename = "interchangeClearingLevelDetails",
         skip_serializing_if = "Option::is_none"
     )]
-    pub interchange_clearing_level_details: Option<
-        Vec<
-            ReportingV3InterchangeClearingLevelDetailsGet200ResponseInterchangeClearingLevelDetails,
-        >,
-    >,
+    pub interchange_clearing_level_details: Option<Vec<InterchangeClearingLevelDetails>>,
     /// Valid report Start Date in \*\*ISO 8601 format\*\*. Please refer the following link to know more about ISO 8601 format. - https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html\#anchor14
     #[serde(
         rename = "startDate",
@@ -820,319 +1129,6 @@ pub struct ReportingV3InterchangeClearingLevelDetailsGet200Response {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub start_date: Option<String>,
-}
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct ReportingV3InterchangeClearingLevelDetailsGet200ResponseInterchangeClearingLevelDetails {
-    #[serde(
-        rename = "accountId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub account_id: Option<String>,
-    #[serde(
-        rename = "accountSuffix",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub account_suffix: Option<String>,
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub amount: Option<String>,
-    #[serde(
-        rename = "applicationName",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub application_name: Option<String>,
-    #[serde(
-        rename = "authCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub auth_code: Option<String>,
-    #[serde(
-        rename = "batchTime",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub batch_time: Option<String>,
-    #[serde(
-        rename = "billbackAmount",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub billback_amount: Option<String>,
-    #[serde(
-        rename = "billbackReasonCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub billback_reason_code: Option<String>,
-    #[serde(
-        rename = "billbackReasonDescription",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub billback_reason_description: Option<String>,
-    #[serde(
-        rename = "cardIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub card_indicator: Option<String>,
-    #[serde(
-        rename = "clearedLevel",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub cleared_level: Option<String>,
-    #[serde(
-        rename = "clearingRateAmountOne",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub clearing_rate_amount_one: Option<String>,
-    #[serde(
-        rename = "clearingRateAmountThree",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub clearing_rate_amount_three: Option<String>,
-    #[serde(
-        rename = "clearingRateAmountTwo",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub clearing_rate_amount_two: Option<String>,
-    /// Valid ISO 4217 ALPHA-3 currency code
-    #[serde(
-        rename = "clearingRateCurrencyCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub clearing_rate_currency_code: Option<String>,
-    #[serde(
-        rename = "conversionRate",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub conversion_rate: Option<String>,
-    #[serde(
-        rename = "creditDeltaIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub credit_delta_indicator: Option<String>,
-    /// Valid ISO 4217 ALPHA-3 currency code
-    #[serde(
-        rename = "currencyCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub currency_code: Option<String>,
-    #[serde(
-        rename = "deltaCost",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub delta_cost: Option<String>,
-    #[serde(
-        rename = "discountAmount",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub discount_amount: Option<String>,
-    #[serde(
-        rename = "discountRate",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub discount_rate: Option<String>,
-    #[serde(
-        rename = "downgradeReasonCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub downgrade_reason_code: Option<String>,
-    #[serde(
-        rename = "feeCategory",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub fee_category: Option<String>,
-    #[serde(
-        rename = "interchangeAmount",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub interchange_amount: Option<String>,
-    #[serde(
-        rename = "merchantBatchNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub merchant_batch_number: Option<String>,
-    #[serde(
-        rename = "merchantPricedLevel",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub merchant_priced_level: Option<String>,
-    #[serde(
-        rename = "merchantReferenceNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub merchant_reference_number: Option<String>,
-    #[serde(
-        rename = "minimumUnit",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::i64"
-    )]
-    pub minimum_unit: Option<i64>,
-    /// Valid ISO 4217 ALPHA-3 currency code
-    #[serde(
-        rename = "minimumUnitCurrencyCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub minimum_unit_currency_code: Option<String>,
-    #[serde(
-        rename = "organizationId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub organization_id: Option<String>,
-    #[serde(
-        rename = "paymentSubType",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub payment_sub_type: Option<String>,
-    #[serde(
-        rename = "paymentSubTypeDescription",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub payment_sub_type_description: Option<String>,
-    #[serde(
-        rename = "perTransactionCharged",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub per_transaction_charged: Option<String>,
-    #[serde(
-        rename = "percentRateCharged",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub percent_rate_charged: Option<String>,
-    #[serde(
-        rename = "priceAmountOne",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub price_amount_one: Option<String>,
-    #[serde(
-        rename = "priceAmountTwo",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub price_amount_two: Option<String>,
-    #[serde(
-        rename = "priceType",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub price_type: Option<String>,
-    #[serde(
-        rename = "processTime",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub process_time: Option<String>,
-    #[serde(
-        rename = "processedTime",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub processed_time: Option<String>,
-    #[serde(
-        rename = "processorBatchNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub processor_batch_number: Option<String>,
-    #[serde(
-        rename = "processorMerchantId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub processor_merchant_id: Option<String>,
-    #[serde(
-        rename = "reClass",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub re_class: Option<String>,
-    #[serde(
-        rename = "requestId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub request_id: Option<String>,
-    #[serde(
-        rename = "settlementAmount",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub settlement_amount: Option<String>,
-    /// Valid ISO 4217 ALPHA-3 currency code
-    #[serde(
-        rename = "settlementCurrencyCode",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub settlement_currency_code: Option<String>,
-    #[serde(
-        rename = "settlementProcessor",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub settlement_processor: Option<String>,
-    #[serde(
-        rename = "settlementTime",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub settlement_time: Option<String>,
-    #[serde(
-        rename = "surchargeAmount",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub surcharge_amount: Option<String>,
-    #[serde(
-        rename = "transactionReferenceNumber",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub transaction_reference_number: Option<String>,
-    #[serde(
-        rename = "transactionTime",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub transaction_time: Option<String>,
-    #[serde(
-        rename = "transactionType",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub transaction_type: Option<String>,
 }
 #[doc(alias = "reportingV3NetFundingsGet200Response")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]

@@ -7,6 +7,45 @@ use super::*;
 use crate::validate as v;
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
+pub struct ConsumerAuthenticationInformationStrongAuthentication {
+    /// This field will contain the delegated authentication exemption indicator with one of the following values: Possible values: - \`0\`  (delegated Authentication exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as authentication has been delegated to other provider (PSP,Acquirer))
+    #[serde(
+        rename = "delegatedAuthenticationExemptionIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub delegated_authentication_exemption_indicator: Option<String>,
+    /// This field will contain the low value exemption indicator with one of the following values: Possible values: - \`0\`  ( low value exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it to be a low value payment)
+    #[serde(
+        rename = "lowValueExemptionIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub low_value_exemption_indicator: Option<String>,
+    /// This field will contain the transaction risk analysis exemption indicator with one of the following values: Possible values: - \`0\`  (TRA exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it to be low risk in accordance with the criteria defined by PSD2/RTS)
+    #[serde(
+        rename = "riskAnalysisExemptionIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub risk_analysis_exemption_indicator: Option<String>,
+    /// This field will contain the secure corporate payment exemption indicator with one of the following values: Possible values: - \`0\`  (SCA exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it as a secure corporate payment)
+    #[serde(
+        rename = "secureCorporatePaymentIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub secure_corporate_payment_indicator: Option<String>,
+    /// Possible values: - \`0\`  (Trusted merchant exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as it originated at a merchant trusted by the cardholder)
+    #[serde(
+        rename = "trustedMerchantExemptionIndicator",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub trusted_merchant_exemption_indicator: Option<String>,
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
 pub struct CreateSearchRequest {
     /// Controls the maximum number of items that may be returned for a single request. The default is 20, the maximum is 2500.
     #[serde(
@@ -281,6 +320,108 @@ pub struct PtsV1TransactionBatchesIdGet200ResponseLinksTransactions {
     )]
     pub method: Option<String>,
 }
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct TransactionSummaries {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<TssV2TransactionsPost201ResponseEmbeddedLinks>,
+    #[serde(
+        rename = "acquirerInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub acquirer_information: Option<TssV2TransactionsPost201ResponseEmbeddedAcquirerInformation>,
+    #[serde(
+        rename = "applicationInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub application_information:
+        Option<TssV2TransactionsPost201ResponseEmbeddedApplicationInformation>,
+    #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
+    pub buyer_information: Option<PtsV2CreateOrderPost201ResponseBuyerInformation>,
+    #[serde(
+        rename = "clientReferenceInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub client_reference_information:
+        Option<TssV2TransactionsPost201ResponseEmbeddedClientReferenceInformation>,
+    #[serde(
+        rename = "consumerAuthenticationInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub consumer_authentication_information:
+        Option<TssV2TransactionsPost201ResponseEmbeddedConsumerAuthenticationInformation>,
+    #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
+    pub device_information: Option<Riskv1authenticationresultsDeviceInformation>,
+    #[serde(rename = "errorInformation", skip_serializing_if = "Option::is_none")]
+    pub error_information: Option<TssV2TransactionsPost201ResponseEmbeddedErrorInformation>,
+    #[serde(
+        rename = "fraudMarkingInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fraud_marking_information: Option<TssV2TransactionsGet200ResponseFraudMarkingInformation>,
+    /// An unique identification number generated by Cybersource to identify the submitted request. Returned by all services. It is also appended to the endpoint of the resource. On incremental authorizations, this value with be the same as the identification number returned in the original authorization response.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub id: Option<String>,
+    /// The object containing the custom data that the merchant defines.
+    #[serde(
+        rename = "merchantDefinedInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub merchant_defined_information: Option<Vec<Ptsv2paymentsMerchantDefinedInformation>>,
+    /// Your CyberSource merchant ID.
+    #[serde(
+        rename = "merchantId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub merchant_id: Option<String>,
+    #[serde(
+        rename = "merchantInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub merchant_information: Option<TssV2TransactionsPost201ResponseEmbeddedMerchantInformation>,
+    #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
+    pub order_information: Option<TssV2TransactionsPost201ResponseEmbeddedOrderInformation>,
+    #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
+    pub payment_information: Option<TssV2TransactionsPost201ResponseEmbeddedPaymentInformation>,
+    #[serde(
+        rename = "pointOfSaleInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub point_of_sale_information:
+        Option<TssV2TransactionsPost201ResponseEmbeddedPointOfSaleInformation>,
+    #[serde(
+        rename = "processingInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub processing_information:
+        Option<TssV2TransactionsPost201ResponseEmbeddedProcessingInformation>,
+    #[serde(
+        rename = "processorInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub processor_information: Option<TssV2TransactionsPost201ResponseEmbeddedProcessorInformation>,
+    #[serde(rename = "riskInformation", skip_serializing_if = "Option::is_none")]
+    pub risk_information: Option<TssV2TransactionsPost201ResponseEmbeddedRiskInformation>,
+    /// The status of the submitted transaction. Note: This field may not be returned for all transactions.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub status: Option<String>,
+    /// Time of request in UTC. Format: \`YYYY-MM-DDThh:mm:ssZ\` \*\*Example\*\* \`2016-08-11T22:47:57Z\` equals August 11, 2016, at 22:47:57 (10:47:57 p.m.). The \`T\` separates the date and the time. The \`Z\` indicates UTC.
+    #[serde(
+        rename = "submitTimeUtc",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub submit_time_utc: Option<String>,
+    #[serde(rename = "travelInformation", skip_serializing_if = "Option::is_none")]
+    pub travel_information: Option<TssV2TransactionsPost201ResponseEmbeddedTravelInformation>,
+}
 #[doc(alias = "tssV2GetEmvTags200Response")]
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -381,6 +522,11 @@ pub struct TssV2PostEmvTags200ResponseParsedEmvTagsList {
 pub struct TssV2TransactionsGet200Response {
     #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
     pub links: Option<TssV2TransactionsGet200ResponseLinks>,
+    #[serde(
+        rename = "acquirerInformation",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub acquirer_information: Option<TssV2TransactionsGet200ResponseAcquirerInformation>,
     #[serde(
         rename = "applicationInformation",
         skip_serializing_if = "Option::is_none"
@@ -521,6 +667,17 @@ pub struct TssV2TransactionsGet200Response {
         skip_serializing_if = "Option::is_none"
     )]
     pub unscheduled_payment_information: Option<Ptsv2paymentsUnscheduledPaymentInformation>,
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct TssV2TransactionsGet200ResponseAcquirerInformation {
+    /// Acquirer assigned merchant id. Check if your processor supports this field.
+    #[serde(
+        rename = "acquirerMerchantId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub acquirer_merchant_id: Option<String>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -716,9 +873,7 @@ pub struct TssV2TransactionsGet200ResponseConsumerAuthenticationInformation {
         rename = "strongAuthentication",
         skip_serializing_if = "Option::is_none"
     )]
-    pub strong_authentication: Option<
-        TssV2TransactionsGet200ResponseConsumerAuthenticationInformationStrongAuthentication,
-    >,
+    pub strong_authentication: Option<ConsumerAuthenticationInformationStrongAuthentication>,
     /// Payer auth Transaction identifier.
     #[serde(
         rename = "transactionId",
@@ -732,45 +887,6 @@ pub struct TssV2TransactionsGet200ResponseConsumerAuthenticationInformation {
         deserialize_with = "crate::types::lenient::string"
     )]
     pub xid: Option<String>,
-}
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct TssV2TransactionsGet200ResponseConsumerAuthenticationInformationStrongAuthentication {
-    /// This field will contain the delegated authentication exemption indicator with one of the following values: Possible values: - \`0\`  (delegated Authentication exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as authentication has been delegated to other provider (PSP,Acquirer))
-    #[serde(
-        rename = "delegatedAuthenticationExemptionIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub delegated_authentication_exemption_indicator: Option<String>,
-    /// This field will contain the low value exemption indicator with one of the following values: Possible values: - \`0\`  ( low value exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it to be a low value payment)
-    #[serde(
-        rename = "lowValueExemptionIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub low_value_exemption_indicator: Option<String>,
-    /// This field will contain the transaction risk analysis exemption indicator with one of the following values: Possible values: - \`0\`  (TRA exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it to be low risk in accordance with the criteria defined by PSD2/RTS)
-    #[serde(
-        rename = "riskAnalysisExemptionIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub risk_analysis_exemption_indicator: Option<String>,
-    /// This field will contain the secure corporate payment exemption indicator with one of the following values: Possible values: - \`0\`  (SCA exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as the merchant/acquirer has determined it as a secure corporate payment)
-    #[serde(
-        rename = "secureCorporatePaymentIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub secure_corporate_payment_indicator: Option<String>,
-    /// Possible values: - \`0\`  (Trusted merchant exemption does not apply to the transaction) - \`1\` (Transaction exempt from SCA as it originated at a merchant trusted by the cardholder)
-    #[serde(
-        rename = "trustedMerchantExemptionIndicator",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub trusted_merchant_exemption_indicator: Option<String>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -856,6 +972,13 @@ pub struct TssV2TransactionsGet200ResponseLinks {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct TssV2TransactionsGet200ResponseMerchantInformation {
+    /// Identifier for the Acquirer Organization
+    #[serde(
+        rename = "acquirerId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub acquirer_id: Option<String>,
     #[serde(rename = "merchantDescriptor", skip_serializing_if = "Option::is_none")]
     pub merchant_descriptor:
         Option<TssV2TransactionsGet200ResponseMerchantInformationMerchantDescriptor>,
@@ -2433,8 +2556,18 @@ pub struct TssV2TransactionsPost201ResponseEmbedded {
         rename = "transactionSummaries",
         skip_serializing_if = "Option::is_none"
     )]
-    pub transaction_summaries:
-        Option<Vec<TssV2TransactionsPost201ResponseEmbeddedTransactionSummaries>>,
+    pub transaction_summaries: Option<Vec<TransactionSummaries>>,
+}
+#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
+#[serde(default)]
+pub struct TssV2TransactionsPost201ResponseEmbeddedAcquirerInformation {
+    /// Acquirer assigned merchant id. Check if your processor supports this field.
+    #[serde(
+        rename = "acquirerMerchantId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub acquirer_merchant_id: Option<String>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
@@ -2622,6 +2755,13 @@ pub struct TssV2TransactionsPost201ResponseEmbeddedLinks {
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]
 pub struct TssV2TransactionsPost201ResponseEmbeddedMerchantInformation {
+    /// Identifier for the Acquirer Organization
+    #[serde(
+        rename = "acquirerId",
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::types::lenient::string"
+    )]
+    pub acquirer_id: Option<String>,
     /// An unique identification number generated by Cybersource to identify the submitted request. Returned by all services. It is also appended to the endpoint of the resource. On incremental authorizations, this value with be the same as the identification number returned in the original authorization response.
     #[serde(
         rename = "resellerId",
@@ -2933,103 +3073,6 @@ pub struct TssV2TransactionsPost201ResponseEmbeddedRiskInformationProvidersFinge
         deserialize_with = "crate::types::lenient::string"
     )]
     pub true_ipaddress: Option<String>,
-}
-#[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
-#[serde(default)]
-pub struct TssV2TransactionsPost201ResponseEmbeddedTransactionSummaries {
-    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
-    pub links: Option<TssV2TransactionsPost201ResponseEmbeddedLinks>,
-    #[serde(
-        rename = "applicationInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub application_information:
-        Option<TssV2TransactionsPost201ResponseEmbeddedApplicationInformation>,
-    #[serde(rename = "buyerInformation", skip_serializing_if = "Option::is_none")]
-    pub buyer_information: Option<PtsV2CreateOrderPost201ResponseBuyerInformation>,
-    #[serde(
-        rename = "clientReferenceInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub client_reference_information:
-        Option<TssV2TransactionsPost201ResponseEmbeddedClientReferenceInformation>,
-    #[serde(
-        rename = "consumerAuthenticationInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub consumer_authentication_information:
-        Option<TssV2TransactionsPost201ResponseEmbeddedConsumerAuthenticationInformation>,
-    #[serde(rename = "deviceInformation", skip_serializing_if = "Option::is_none")]
-    pub device_information: Option<Riskv1authenticationresultsDeviceInformation>,
-    #[serde(rename = "errorInformation", skip_serializing_if = "Option::is_none")]
-    pub error_information: Option<TssV2TransactionsPost201ResponseEmbeddedErrorInformation>,
-    #[serde(
-        rename = "fraudMarkingInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub fraud_marking_information: Option<TssV2TransactionsGet200ResponseFraudMarkingInformation>,
-    /// An unique identification number generated by Cybersource to identify the submitted request. Returned by all services. It is also appended to the endpoint of the resource. On incremental authorizations, this value with be the same as the identification number returned in the original authorization response.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub id: Option<String>,
-    /// The object containing the custom data that the merchant defines.
-    #[serde(
-        rename = "merchantDefinedInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub merchant_defined_information: Option<Vec<Ptsv2paymentsMerchantDefinedInformation>>,
-    /// Your CyberSource merchant ID.
-    #[serde(
-        rename = "merchantId",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub merchant_id: Option<String>,
-    #[serde(
-        rename = "merchantInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub merchant_information: Option<TssV2TransactionsPost201ResponseEmbeddedMerchantInformation>,
-    #[serde(rename = "orderInformation", skip_serializing_if = "Option::is_none")]
-    pub order_information: Option<TssV2TransactionsPost201ResponseEmbeddedOrderInformation>,
-    #[serde(rename = "paymentInformation", skip_serializing_if = "Option::is_none")]
-    pub payment_information: Option<TssV2TransactionsPost201ResponseEmbeddedPaymentInformation>,
-    #[serde(
-        rename = "pointOfSaleInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub point_of_sale_information:
-        Option<TssV2TransactionsPost201ResponseEmbeddedPointOfSaleInformation>,
-    #[serde(
-        rename = "processingInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub processing_information:
-        Option<TssV2TransactionsPost201ResponseEmbeddedProcessingInformation>,
-    #[serde(
-        rename = "processorInformation",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub processor_information: Option<TssV2TransactionsPost201ResponseEmbeddedProcessorInformation>,
-    #[serde(rename = "riskInformation", skip_serializing_if = "Option::is_none")]
-    pub risk_information: Option<TssV2TransactionsPost201ResponseEmbeddedRiskInformation>,
-    /// The status of the submitted transaction. Note: This field may not be returned for all transactions.
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub status: Option<String>,
-    /// Time of request in UTC. Format: \`YYYY-MM-DDThh:mm:ssZ\` \*\*Example\*\* \`2016-08-11T22:47:57Z\` equals August 11, 2016, at 22:47:57 (10:47:57 p.m.). The \`T\` separates the date and the time. The \`Z\` indicates UTC.
-    #[serde(
-        rename = "submitTimeUtc",
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::types::lenient::string"
-    )]
-    pub submit_time_utc: Option<String>,
-    #[serde(rename = "travelInformation", skip_serializing_if = "Option::is_none")]
-    pub travel_information: Option<TssV2TransactionsPost201ResponseEmbeddedTravelInformation>,
 }
 #[derive(Debug, Clone, Default, PartialEq, ::serde::Serialize, ::serde::Deserialize)]
 #[serde(default)]

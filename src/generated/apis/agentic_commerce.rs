@@ -72,6 +72,16 @@ impl<'c, C> AgenticCommerce<'c, C> {
     ) -> Call<'c, C, ops::AddMerchantKey> {
         Call::new(self.client, ops::AddMerchantKey::new(merchant_id, body))
     }
+    /// Autofill transaction
+    ///
+    /// `POST /icc/v1/autofill` (autofillTransaction)
+    #[allow(clippy::too_many_arguments)]
+    pub fn autofill_transaction(
+        &self,
+        body: crate::models::AutofillCredentialsRequest,
+    ) -> Call<'c, C, ops::AutofillTransaction> {
+        Call::new(self.client, ops::AutofillTransaction::new(body))
+    }
     /// Cancel Checkout ACP
     ///
     /// `POST /icc/v1/checkout_sessions/{session_id}/cancel` (cancelCheckout)
@@ -130,6 +140,16 @@ impl<'c, C> AgenticCommerce<'c, C> {
         body: crate::models::AcpCreateCheckoutSessionRequest,
     ) -> Call<'c, C, ops::CreateCheckoutSession> {
         Call::new(self.client, ops::CreateCheckoutSession::new(body))
+    }
+    /// Credentials for instruction
+    ///
+    /// `POST /icc/v1/credentials-for-instruction` (credentialsForInstruction)
+    #[allow(clippy::too_many_arguments)]
+    pub fn credentials_for_instruction(
+        &self,
+        body: crate::models::AgenticCredentialsForInstructionRequest,
+    ) -> Call<'c, C, ops::CredentialsForInstruction> {
+        Call::new(self.client, ops::CredentialsForInstruction::new(body))
     }
     /// Enroll a card
     ///
