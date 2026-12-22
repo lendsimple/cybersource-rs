@@ -40,9 +40,16 @@ pub fn current_tag() -> Result<String> {
 }
 
 /// The newest release of the Python SDK, from the GitHub API.
+///
+/// Sends `GITHUB_TOKEN` when it is set: unauthenticated calls share a per-IP
+/// rate limit, which CI runners exhaust and then get a 403.
 fn latest_tag() -> Result<String> {
-    let output = Command::new("curl")
-        .args(["-fsSL", "-H", "Accept: application/vnd.github+json"])
+    let mut curl = Command::new("curl");
+    curl.args(["-fsSL", "-H", "Accept: application/vnd.github+json"]);
+    if let Some(token) = std::env::var("GITHUB_TOKEN").ok().filter(|t| !t.is_empty()) {
+        curl.arg("-H").arg(format!("Authorization: Bearer {token}"));
+    }
+    let output = curl
         .arg(format!(
             "https://api.github.com/repos/{REPO}/releases/latest"
         ))

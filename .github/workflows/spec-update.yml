@@ -26,6 +26,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: cargo xtask update-spec --latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - id: tag
         run: echo "tag=$(sed -n 's/^| Tag | `\(.*\)` |$/\1/p' spec/SOURCE.md)" >> "$GITHUB_OUTPUT"
       - run: cargo xtask codegen

@@ -60,7 +60,7 @@ user-management = ["UserManagement", "UserManagementSearch"]
 devices = ["Device De-Association", "Device Search"]
 agentic-commerce = [
     "ACP_Checkout", "Agent_Registration", "Credentials", "Enrollment", "Merchant_Registration",
-    "Payment_Events", "Product_Feed", "Purchase_Intent", "UCP_Checkout",
+    "Payment_Events", "Product_Feed", "Purchase_Intent", "UCP_Checkout", "Unified",
 ]
 
 # ---------------------------------------------------------------------------
